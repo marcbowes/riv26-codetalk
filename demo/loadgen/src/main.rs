@@ -1,4 +1,4 @@
-//! loadgen: HTTP load generator for the DAT401 (re:Invent 2026) multi-Region
+//! loadgen: HTTP load generator for the DAT403 (re:Invent 2026) multi-Region
 //! blog API. See README.md.
 
 mod api;

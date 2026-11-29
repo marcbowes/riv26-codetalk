@@ -1,4 +1,4 @@
-# DAT401 (re:Invent 2026): draft outline
+# DAT403 (re:Invent 2026): draft outline
 
 Same title and abstract as 2025 ("Amazon Aurora DSQL: A developer's perspective"),
 different talk. 2025 hand-built a transfer API from raw `pg`. 2026 builds a blog

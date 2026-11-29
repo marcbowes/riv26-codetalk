@@ -1,9 +1,9 @@
--- dat401.lua: the DAT401 stage, for Rex. The same talk as stage/dat401-stage.el
+-- dat401.lua: the DAT403 stage, for Rex. The same talk as stage/dat401-stage.el
 -- (Emacs demo-it), read from stage/rex/talk.lua, which stage/generate.py writes
 -- from TALK.md. Each F12 runs the next press: commands typed into terminal
 -- panes the way a person types, pastes, Ctrl-R re-runs, layouts.
 --
---   rex do stage/rex/dat401.lua cmd=start            a "DAT401 stage" session, press 1
+--   rex do stage/rex/dat401.lua cmd=start            a "DAT403 stage" session, press 1
 --   rex do stage/rex/dat401.lua cmd=next             the next press (what F12 does)
 --   rex do stage/rex/dat401.lua cmd=goto title="Losing a Region"
 --   rex do stage/rex/dat401.lua cmd=status
@@ -36,7 +36,7 @@ local TITLES = {
   claude = "claude", view = "view",
 }
 local REGIONS = { "us-west-2", "us-east-1" }   -- the finished app's two Regions, left to right
-local WINDOW_LABEL = "DAT401"
+local WINDOW_LABEL = "DAT403"
 local FLAVOR = "com.superlogical.terminal.shell"
 
 math.randomseed(os.time())
@@ -929,7 +929,7 @@ function commands.start()
   end
   state = { config = settings_from_env(), panes = {}, vars = {}, fresh = {}, layout = {}, stale = {}, step = 0 }
   local s = call("session.create", {
-    label = "DAT401 stage",
+    label = "DAT403 stage",
     initial_windows = { { window_label = WINDOW_LABEL, layout = { block = {
       flavor = FLAVOR, label = title("a"), options = block_options("a"),
     } } } },
@@ -951,7 +951,7 @@ function commands.start()
   -- terminal nobody's looking at.
   live_blocks = nil
   for i, prompt in ipairs(talk().prompts or {}) do start_agent("claude-" .. i, prompt) end
-  return press(1) .. "\nShow the \"DAT401 stage\" session in Rex. F12 (with stage/rex/init.lua) or cmd=next runs each press."
+  return press(1) .. "\nShow the \"DAT403 stage\" session in Rex. F12 (with stage/rex/init.lua) or cmd=next runs each press."
 end
 
 function commands.next()

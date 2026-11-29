@@ -1,4 +1,4 @@
-# DAT401 demo: the polished multi-Region blog
+# DAT403 demo: the polished multi-Region blog
 
 The finished version of the blog built live in the talk, shown in its last ten minutes. One
 Aurora DSQL database is peered across two Regions, with a Lambda API in each Region and a React

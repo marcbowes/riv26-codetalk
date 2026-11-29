@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tear down the DAT401 demo: every stack in reverse deploy order. Deletes both
+# Tear down the DAT403 demo: every stack in reverse deploy order. Deletes both
 # clusters and all their data. Asks first unless FORCE=1.
 #
 #   ./destroy.sh
@@ -53,7 +53,7 @@ CLUSTER_ID_B="$(stack_output "$REGION_B" "$STACK_CLUSTER_B" ClusterId)"
 
 if [[ "$FORCE" != "1" ]]; then
   cat <<EOF
-This permanently deletes the DAT401 demo in account $ACCOUNT:
+This permanently deletes the DAT403 demo in account $ACCOUNT:
   clusters ${CLUSTER_ID_A:-?} ($REGION_A) and ${CLUSTER_ID_B:-?} ($REGION_B), with all their data,
   both APIs, the web UI, the dashboard and the load generator host.
 EOF

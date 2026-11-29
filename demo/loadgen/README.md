@@ -1,6 +1,6 @@
 # loadgen
 
-HTTP load generator for the finale of DAT401: "Lambda and DSQL scale out
+HTTP load generator for the finale of DAT403: "Lambda and DSQL scale out
 automatically with no intervention. Look at the TPS."
 
 It reads each Region's API URL from `demo/outputs.json`, collects real user

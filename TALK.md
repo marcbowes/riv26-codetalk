@@ -1,4 +1,4 @@
-# Amazon Aurora DSQL: A developer's perspective (DAT401, re:Invent 2026)
+# Amazon Aurora DSQL: A developer's perspective (DAT403, re:Invent 2026)
 
 The full talk, written out. It's two things at once:
 
@@ -1051,7 +1051,7 @@ second, from a load generator on an EC2 host in us-west-2:
 
 ```sh
 cd demo/loadgen
-./target/release/loadgen --run-on-ec2 --rps 20000 --title "DAT401"
+./target/release/loadgen --run-on-ec2 --rps 20000 --title "DAT403"
 ```
 
 The traffic is 90% reads and 10% writes (new comments), split across both

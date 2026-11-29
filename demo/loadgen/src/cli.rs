@@ -8,7 +8,7 @@ use clap::Parser;
 use crate::mix::{ReadWrite, parse_read_write};
 
 const LONG_ABOUT: &str = "\
-HTTP load generator for the DAT401 multi-Region blog API (Lambda function URLs + Aurora DSQL).
+HTTP load generator for the DAT403 multi-Region blog API (Lambda function URLs + Aurora DSQL).
 
 Reads each Region's API URL from demo/outputs.json (or --url), collects real user and post ids \
 from the API, then drives a read-heavy blog mix against every Region at once and shows live TPS. \
@@ -61,7 +61,7 @@ only.";
 #[command(
     name = "loadgen",
     version,
-    about = "HTTP load generator for the DAT401 multi-Region blog API",
+    about = "HTTP load generator for the DAT403 multi-Region blog API",
     long_about = LONG_ABOUT
 )]
 pub struct Args {

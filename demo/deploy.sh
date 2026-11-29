@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the DAT401 multi-Region blog demo. Idempotent: safe to re-run; every
+# Deploy the DAT403 multi-Region blog demo. Idempotent: safe to re-run; every
 # step either checks first or is a no-op when nothing changed.
 #
 #   ./deploy.sh
@@ -275,7 +275,7 @@ health() {
 
 cat <<EOF
 
-DAT401 demo deployed.
+DAT403 demo deployed.
 
   Web UI      $WEB_URL
   Dashboard   $DASHBOARD_URL

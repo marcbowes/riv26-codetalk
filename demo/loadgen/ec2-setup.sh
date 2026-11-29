@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the DAT401 load generator on Amazon Linux 2023, close to the API.
+# Build the DAT403 load generator on Amazon Linux 2023, close to the API.
 #
 # Manual alternative to the Dat401-Loadgen stack (demo/deploy.sh), whose first
 # boot does all of this. Run as ec2-user on a fresh instance in us-west-2 (where Region A's API

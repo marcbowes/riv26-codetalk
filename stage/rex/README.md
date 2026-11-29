@@ -39,7 +39,7 @@ dofile(os.getenv("HOME") .. "/code/riv26-codetalk/stage/rex/init.lua")
 That line binds nothing until a stage is running. Rex has no per-session key
 bindings, so `cmd=start` reloads the config to add F12 (fn-F12 on a Mac
 keyboard) and Page Down (a clicker's next), and `cmd=reset` reloads it again to
-take them away. While the stage runs, they act only in the "DAT401 stage"
+take them away. While the stage runs, they act only in the "DAT403 stage"
 session: anywhere else they do what they always did. Each key press is logged
 in `~/.cache/dat401-rex/keys.log`.
 
@@ -56,7 +56,7 @@ panes):
 AWS_PROFILE=bowes rex do stage/rex/dat401.lua cmd=start
 ```
 
-That makes a session called **DAT401 stage**, with psql A's pane. Select it in
+That makes a session called **DAT403 stage**, with psql A's pane. Select it in
 Rex's sidebar, make the font big (⌘+), and hide the sidebar. It also starts a
 Claude Code pane for each of the talk's prompts, off screen, with its prompt
 already in it, so no agent starts (or updates) on stage.

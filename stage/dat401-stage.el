@@ -1,4 +1,4 @@
-;;; dat401-stage.el --- Typed-looking terminal demos for DAT401 (re:Invent 2026)  -*- lexical-binding: t; -*-
+;;; dat401-stage.el --- Typed-looking terminal demos for DAT403 (re:Invent 2026)  -*- lexical-binding: t; -*-
 
 ;; The runtime for the talk's demo-it script (dat401-talk.el, generated from
 ;; TALK.md by generate.py). The aim is a demo that looks live, not a
@@ -32,7 +32,7 @@
 (require 'vterm nil t)
 
 (defgroup dat401 nil
-  "DAT401 stage demo."
+  "DAT403 stage demo."
   :group 'tools)
 
 (defcustom dat401-repo
@@ -1153,8 +1153,8 @@ paste, so the shell shows it as pasted and runs it on Enter."
   "Keys that win over evil and vterm while the demo runs.")
 
 (define-minor-mode dat401-stage-mode
-  "DAT401 demo keys: F12 / PgDn next step, C-F12 jump to a talk step."
-  :global t :lighter " DAT401")
+  "DAT403 demo keys: F12 / PgDn next step, C-F12 jump to a talk step."
+  :global t :lighter " DAT403")
 
 (add-to-list 'emulation-mode-map-alists `((dat401-stage-mode . ,dat401-stage-map)))
 
@@ -1210,10 +1210,10 @@ the step starts from the state it expects (a cluster, psql, data...)."
   (dat401--big-font t)
   (setq demo-it--start-single-window nil)
   (dat401-layout 'a)
-  (message "DAT401: starting Claude Code for the talk's %d prompts..." (length dat401--prompts))
+  (message "DAT403: starting Claude Code for the talk's %d prompts..." (length dat401--prompts))
   (dat401--prepare-agents)
   (demo-it-start nil t)
-  (message "DAT401: F12 / PgDn runs the next step, C-F12 jumps, any key finishes typing"))
+  (message "DAT403: F12 / PgDn runs the next step, C-F12 jumps, any key finishes typing"))
 
 (defun dat401-stop ()
   "Leave the demo (panes stay)."
@@ -1236,7 +1236,7 @@ clean."
   (clrhash dat401--vars)
   (setq dat401--views nil dat401--marks nil dat401--layout nil dat401--section ""
         dat401--stale-endpoints nil dat401--before-agent nil dat401--current-agent nil)
-  (message "DAT401: reset. M-x dat401-start to begin again"))
+  (message "DAT403: reset. M-x dat401-start to begin again"))
 
 (provide 'dat401-stage)
 ;;; dat401-stage.el ends here

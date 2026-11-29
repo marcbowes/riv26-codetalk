@@ -2,7 +2,7 @@
 name = "loadgen"
 version = "0.1.0"
 edition = "2024"
-description = "HTTP load generator for the DAT401 (re:Invent 2026) multi-Region blog API"
+description = "HTTP load generator for the DAT403 (re:Invent 2026) multi-Region blog API"
 publish = false
 
 [dependencies]

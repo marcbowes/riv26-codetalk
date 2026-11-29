@@ -1,5 +1,5 @@
 -- init.lua: F12 (fn-F12 on a Mac keyboard), or a clicker's Page Down, runs the
--- next press of the DAT401 stage in Rex. Load it from your own Rex config (~/.config/rex/init.lua),
+-- next press of the DAT403 stage in Rex. Load it from your own Rex config (~/.config/rex/init.lua),
 -- with this repo's path:
 --
 --   dofile(os.getenv("HOME") .. "/code/riv26-codetalk/stage/rex/init.lua")
@@ -7,7 +7,7 @@
 -- It binds nothing unless a stage is running: Rex has no per-session key
 -- bindings, so dat401.lua's cmd=start and cmd=reset reload the config, and
 -- the keys come and go with the stage. While it runs, they act only in the
--- "DAT401 stage" session; anywhere else they do what they always do. Each
+-- "DAT403 stage" session; anywhere else they do what they always do. Each
 -- press is logged to keys.log, beside the stage's state.
 --
 -- A key press only leaves a request beside the stage's state: the stage's
@@ -53,7 +53,7 @@ end
 
 rex.action{
   name = "dat401_next",
-  title = "DAT401: next stage press",
+  title = "DAT403: next stage press",
   args = { key = "string" },
   run = function(ctx, args)
     local stage = stage_session()

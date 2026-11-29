@@ -33,7 +33,7 @@ export function App({ config }: { config: AppConfig }) {
   return (
     <div className="app">
       <header className="masthead">
-        <h1 className="wordmark">DAT401 blog</h1>
+        <h1 className="wordmark">DAT403 blog</h1>
         <p className="tagline">
           {named.length === 2 ? (
             both ? (

@@ -245,7 +245,7 @@ mod tests {
     fn quoting() {
         assert_eq!(sh_quote("--rps"), "--rps");
         assert_eq!(sh_quote("20000"), "20000");
-        assert_eq!(sh_quote("DAT401 finale"), "'DAT401 finale'");
+        assert_eq!(sh_quote("DAT403 finale"), "'DAT403 finale'");
         assert_eq!(sh_quote("it's"), r"'it'\''s'");
         assert_eq!(sh_quote(""), "''");
     }

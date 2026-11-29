@@ -16,7 +16,7 @@ use std::path::PathBuf;
 use clap::Parser;
 
 #[derive(Parser)]
-#[command(about = "In-memory mock of the DAT401 blog API")]
+#[command(about = "In-memory mock of the DAT403 blog API")]
 struct Args {
     /// Region label; repeat for several servers on consecutive ports
     #[arg(long = "region", default_value = "mock-east-1")]

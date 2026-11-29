@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end for the Rex stage (stage/rex): start a "DAT401 stage" session,
+"""End-to-end for the Rex stage (stage/rex): start a "DAT403 stage" session,
 press F12 (`rex do stage/rex/dat401.lua cmd=next`) through part of the talk,
 waiting by eye where a presenter would, then check what the panes show.
 

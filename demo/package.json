@@ -2,7 +2,7 @@
   "name": "dat401-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "DAT401 (re:Invent 2026) polished multi-Region blog: Hono + Drizzle on Lambda, Aurora DSQL, React on CloudFront",
+  "description": "DAT403 (re:Invent 2026) polished multi-Region blog: Hono + Drizzle on Lambda, Aurora DSQL, React on CloudFront",
   "workspaces": [
     "api",
     "db",

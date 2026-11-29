@@ -1,4 +1,4 @@
-# Amazon Aurora DSQL: A developer's perspective (DAT401, re:Invent 2026)
+# Amazon Aurora DSQL: A developer's perspective (DAT403, re:Invent 2026)
 
 Code and scripts for the code talk.
 
