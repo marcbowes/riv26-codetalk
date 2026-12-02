@@ -285,9 +285,14 @@ the shell's redraw leaves stray lines. Panes with history are left alone."
       (dat401--pause-for 0.2))))
 
 (defun dat401--show (pane)
-  "Make sure PANE is on screen, switching layout if needed."
-  (unless (memq pane dat401--layout)
-    (apply #'dat401-layout (cons pane (remq 'view dat401--layout)))))
+  "Make sure PANE is on screen, switching layout if needed. If the layout's
+windows went away (a window closed by a stray key, Doom's Esc, a workspace
+switch), put the layout back rather than trust it: a step for a pane with no
+window would stop with \"window not live\"."
+  (cond ((not (memq pane dat401--layout))
+         (apply #'dat401-layout (cons pane (remq 'view dat401--layout))))
+        ((not (window-live-p (get-buffer-window (dat401--pane pane))))
+         (apply #'dat401-layout dat401--layout))))
 
 (defun dat401-open (pane)
   "Open PANE next to what's on screen (e.g. pane B beside A)."

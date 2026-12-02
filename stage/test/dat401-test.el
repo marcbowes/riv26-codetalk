@@ -90,6 +90,15 @@
   (should (equal (dat401--normalize '(shell a events)) '(a shell)))
   (should (equal (dat401--normalize '(events a shell)) '(a events))))
 
+(ert-deftest dat401-show-puts-back-a-closed-window ()
+  ;; B's window closed behind the stage's back: showing B lays it out again.
+  (let ((dat401--layout '(a b)) (laid nil))
+    (cl-letf (((symbol-function 'dat401-layout) (lambda (&rest ps) (setq laid ps)))
+              ((symbol-function 'dat401--pane) (lambda (p) (get-buffer-create (format "*test %s*" p)))))
+      (dat401--show 'b)
+      (should (equal laid '(a b))))
+    (kill-buffer "*test b*")))
+
 (ert-deftest dat401-region-panes ()
   (should (dat401--region-pane-p 'us-east-1))
   (should-not (dat401--region-pane-p 'shell))
