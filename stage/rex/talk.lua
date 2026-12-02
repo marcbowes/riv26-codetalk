@@ -73,20 +73,20 @@ return {
     {{op = "run", panes = {"a"}, text = "insert into demo default values returning id;"}},
     -- 23. copy a -> b
     {{op = "copy_into", ["from"] = "a", text = "insert into demo default values returning id;", to = "b"}},
-    -- 24. recall in a: insert into demo default values returning id;
-    {{op = "recall", pane = "a", search = "into demo default", text = "insert into demo default values returning id;"}},
-    -- 25. recall in b: insert into demo default values returning id;
-    {{op = "recall", pane = "b", search = "into demo default", text = "insert into demo default values returning id;"}},
+    -- 24. paste in a: insert into demo default values returning id;
+    {{op = "paste", pane = "a", text = "insert into demo default values returning id;"}},
+    -- 25. paste in b: insert into demo default values returning id;
+    {{op = "paste", pane = "b", text = "insert into demo default values returning id;"}},
     -- 26. run in a: create table demo2 (id bigint generated always as identity (
     {{op = "run", panes = {"a"}, text = "create table demo2 (id bigint generated always as identity (cache 65536) primary key, at timestamptz default now());"}},
     -- 27. run in a: insert into demo2 default values returning id;
     {{op = "run", panes = {"a"}, text = "insert into demo2 default values returning id;"}},
     -- 28. copy a -> b
     {{op = "copy_into", ["from"] = "a", text = "insert into demo2 default values returning id;", to = "b"}},
-    -- 29. recall in a: insert into demo2 default values returning id;
-    {{op = "recall", pane = "a", search = "into demo2", text = "insert into demo2 default values returning id;"}},
-    -- 30. recall in b: insert into demo2 default values returning id;
-    {{op = "recall", pane = "b", search = "into demo2", text = "insert into demo2 default values returning id;"}},
+    -- 29. paste in a: insert into demo2 default values returning id;
+    {{op = "paste", pane = "a", text = "insert into demo2 default values returning id;"}},
+    -- 30. paste in b: insert into demo2 default values returning id;
+    {{op = "paste", pane = "b", text = "insert into demo2 default values returning id;"}},
     -- 31. close b
     {{op = "close", pane = "b"}},
     -- 32. Step 4 · A real schema, a million rows, and a bad plan; layout a; run in a: \q

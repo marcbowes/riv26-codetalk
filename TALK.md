@@ -326,10 +326,10 @@ CREATE TABLE demo (id bigint GENERATED ALWAYS AS IDENTITY (CACHE 1) PRIMARY KEY,
 ```sql both panes
 INSERT INTO demo DEFAULT VALUES RETURNING id;
 ```
-```sql pane A recall: into demo default
+```sql pane A paste
 INSERT INTO demo DEFAULT VALUES RETURNING id;
 ```
-```sql pane B recall: into demo default
+```sql pane B paste
 INSERT INTO demo DEFAULT VALUES RETURNING id;
 ```
 
@@ -343,10 +343,10 @@ CREATE TABLE demo2 (id bigint GENERATED ALWAYS AS IDENTITY (CACHE 65536) PRIMARY
 ```sql both panes
 INSERT INTO demo2 DEFAULT VALUES RETURNING id;
 ```
-```sql pane A recall: into demo2
+```sql pane A paste
 INSERT INTO demo2 DEFAULT VALUES RETURNING id;
 ```
-```sql pane B recall: into demo2
+```sql pane B paste
 INSERT INTO demo2 DEFAULT VALUES RETURNING id;
 ```
 

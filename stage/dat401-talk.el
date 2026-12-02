@@ -95,20 +95,20 @@ from posts p join comments c on c.post_id = p.id;")
  (dat401-run 'a "insert into demo default values returning id;")
  ;; 26. copy into b
  (dat401-copy-into 'a 'b "insert into demo default values returning id;")
- ;; 27. recall (Ctrl-R into demo default)
- (dat401-recall 'a "insert into demo default values returning id;" "into demo default")
- ;; 28. recall (Ctrl-R into demo default)
- (dat401-recall 'b "insert into demo default values returning id;" "into demo default")
+ ;; 27. paste psql · pane A paste
+ (dat401-paste 'a "insert into demo default values returning id;")
+ ;; 28. paste psql · pane B paste
+ (dat401-paste 'b "insert into demo default values returning id;")
  ;; 29. run psql
  (dat401-run 'a "create table demo2 (id bigint generated always as identity (cache 65536) primary key, at timestamptz default now());")
  ;; 30. run psql · both panes (in a)
  (dat401-run 'a "insert into demo2 default values returning id;")
  ;; 31. copy into b
  (dat401-copy-into 'a 'b "insert into demo2 default values returning id;")
- ;; 32. recall (Ctrl-R into demo2)
- (dat401-recall 'a "insert into demo2 default values returning id;" "into demo2")
- ;; 33. recall (Ctrl-R into demo2)
- (dat401-recall 'b "insert into demo2 default values returning id;" "into demo2")
+ ;; 32. paste psql · pane A paste
+ (dat401-paste 'a "insert into demo2 default values returning id;")
+ ;; 33. paste psql · pane B paste
+ (dat401-paste 'b "insert into demo2 default values returning id;")
  ;; 34. close
  (dat401-close 'b)
  ;; 35. Step 4 · A real schema, a million rows, and a bad plan (TALK.md line 361): run psql
