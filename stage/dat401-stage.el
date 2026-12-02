@@ -1117,29 +1117,47 @@ Highlights clear first, unless TEXT pastes a value that's highlighted (step
 (defun dat401-recall (pane text search)
   "Run TEXT again in PANE from psql's history, as you would: Ctrl-R, a few
 characters of it (SEARCH), a look at what it found, Enter. If the search
-fails, it's abandoned (Ctrl-G) and TEXT is typed instead."
+fails, or the presenter hurries it (a key press), the search is dropped
+(Ctrl-G) and TEXT is typed instead, at once if hurried. Enter is never sent
+on a search that hasn't shown its match: that runs the wrong thing."
   (dat401-unhighlight)
   (dat401--start (list pane))
   (select-window (get-buffer-window (dat401--pane pane)))
-  (let ((buf (dat401--pane pane)))
+  (let ((buf (dat401--pane pane))
+        (searching nil)
+        (found nil))
     (dat401--ready pane)
     (dat401--sleep (dat401--pause 600 0.3))
-    (with-current-buffer buf (dat401--term-ctrl "r"))
-    (dat401--sleep (dat401--pause 400 0.3))
-    (dolist (cd (dat401--delays search))
-      (dat401--send pane (car cd))
-      (dat401--sleep (cdr cd)))
-    (dat401--sleep (dat401--pause 800 0.3))
-    (let ((tail (dat401--pane-text pane)))
-      (if (string-match-p "failed reverse-i-search" (substring tail (max 0 (- (length tail) 400))))
-          (progn
-            (cl-incf (cdr dat401--recalls))
-            (with-current-buffer buf (dat401--term-ctrl "g"))
-            (dat401--sleep 0.3)
-            (dat401--type pane text))
-        (cl-incf (car dat401--recalls))
-        (with-current-buffer buf (dat401--term-return))
-        (dat401--wait-prompt pane))))
+    (unless dat401--hurry
+      (with-current-buffer buf (dat401--term-ctrl "r"))
+      (setq searching t)
+      (dat401--sleep (dat401--pause 400 0.3))
+      (dolist (cd (dat401--delays search))
+        (unless dat401--hurry
+          (dat401--send pane (car cd))
+          (dat401--sleep (cdr cd))))
+      ;; Look at what it found (not cut short by a hurry: the terminal must
+      ;; have drawn the match).
+      (unless dat401--hurry
+        (setq found
+              (dat401--wait-for
+               (lambda ()
+                 (let* ((all (dat401--pane-text pane))
+                        (tail (substring all (max 0 (- (length all) 400)))))
+                   (cond ((string-match-p "failed reverse-i-search" tail) nil)
+                         ((string-match-p "reverse-i-search" tail) t))))
+               1.5))
+        (when found (dat401--pause-for 0.5))))
+    (if (and found (not dat401--hurry))
+        (progn
+          (cl-incf (car dat401--recalls))
+          (with-current-buffer buf (dat401--term-return))
+          (dat401--wait-prompt pane))
+      (when searching
+        (with-current-buffer buf (dat401--term-ctrl "g"))
+        (dat401--pause-for 0.3))
+      (cl-incf (cdr dat401--recalls))
+      (dat401--type pane text)))
   (setq dat401--hurry nil))
 
 (defun dat401-copy-into (from to text)

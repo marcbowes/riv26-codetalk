@@ -99,6 +99,32 @@
       (should (equal laid '(a b))))
     (kill-buffer "*test b*")))
 
+(ert-deftest dat401-hurried-recall-types-instead ()
+  ;; A key press during a Ctrl-R re-run: no blind Enter on a search that
+  ;; hasn't shown its match. Drop the search and type the command.
+  (let ((ctrls '()) (typed '()) (returns 0) (dat401--recalls (cons 0 0)) (dat401--hurry nil))
+    (cl-letf (((symbol-function 'dat401-unhighlight) #'ignore)
+              ((symbol-function 'dat401--start) #'ignore)
+              ((symbol-function 'select-window) #'ignore)
+              ((symbol-function 'get-buffer-window) #'ignore)
+              ((symbol-function 'dat401--pane) (lambda (_) (current-buffer)))
+              ((symbol-function 'dat401--ready) #'ignore)
+              ((symbol-function 'dat401--pause-for) #'ignore)
+              ((symbol-function 'dat401--wait-prompt) #'ignore)
+              ((symbol-function 'dat401--pane-text) (lambda (_) "(reverse-i-search)`desc': select 1;"))
+              ((symbol-function 'dat401--term-ctrl) (lambda (k) (push k ctrls)))
+              ((symbol-function 'dat401--term-return) (lambda () (cl-incf returns)))
+              ((symbol-function 'dat401--send) #'ignore)
+              ;; The presenter presses a key while the search is being typed
+              ;; (the sleeps before Ctrl-R and after it go by unhurried).
+              ((symbol-function 'dat401--sleep) (let ((n 0)) (lambda (_) (when (> (cl-incf n) 2) (setq dat401--hurry t)))))
+              ((symbol-function 'dat401--type) (lambda (_p text) (push text typed))))
+      (dat401-recall 'a "select 1;" "desc")
+      (should (equal typed '("select 1;")))      ; typed, not run from the search
+      (should (= returns 0))                      ; no blind Enter
+      (should (equal (reverse ctrls) '("r" "g"))) ; the search was dropped
+      (should (equal dat401--recalls '(0 . 1))))))
+
 (ert-deftest dat401-region-panes ()
   (should (dat401--region-pane-p 'us-east-1))
   (should-not (dat401--region-pane-p 'shell))
@@ -463,7 +489,7 @@
       (kill-buffer buf))))
 
 (ert-deftest dat401-recall-uses-ctrl-r ()
-  (let ((keys '()) (screen "postgres=> ") (typed nil))
+  (let ((keys '()) (screen "postgres=> \n(reverse-i-search)`desc limit': explain analyze verbose") (typed nil))
     (cl-letf (((symbol-function 'dat401-unhighlight) #'ignore)
               ((symbol-function 'dat401--start) #'ignore)
               ((symbol-function 'select-window) #'ignore)
