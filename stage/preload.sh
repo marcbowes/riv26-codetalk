@@ -18,6 +18,16 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+# One at a time (dat401-start runs it, and so might you): a second run waits,
+# then finds the first one's cluster and data.
+LOCK="stage/.preload.lock"
+until mkdir "$LOCK" 2>/dev/null; do
+  pid="$(cat "$LOCK/pid" 2>/dev/null || true)"
+  if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then rm -rf "$LOCK"; continue; fi
+  sleep 2
+done
+echo $$ > "$LOCK/pid"
+trap 'rm -rf "$LOCK"' EXIT
 # The talk's Region, whatever the shell has (a stray AWS_REGION once made it in us-east-1).
 REGION="${PRELOAD_REGION:-us-west-2}"
 NAME="dat403-preloaded"

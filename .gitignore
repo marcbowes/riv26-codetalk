@@ -14,3 +14,4 @@ __pycache__/
 # The preloaded cluster (stage/preload.sh)
 stage/.preloaded-endpoint
 stage/.preload.log
+stage/.preload.lock
