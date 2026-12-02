@@ -236,8 +236,8 @@ def main():
         ("DDL typed without indentation, in lower case", "(> id uuid primary key" in a),
         ("rows: comment inserted via :'post_id'", "values (:'post_id', 'First!');\nINSERT 0 1" in a),
         ("tables created", a.count("CREATE TABLE") >= 3),
-        ("finale: the site opened from the shell, the console only cued",
-         "console.aws.amazon.com" not in shell and bool(re.search(r": open https://\S+\.cloudfront\.net", shell))),
+        ("finale: the site and the console only cued",
+         "console.aws.amazon.com" not in shell and "cloudfront.net" not in shell),
         ("finale: each Region highlighted in its PGHOST",
          bool(re.search(r"us-west-2 \(\"us-west-2\"\)", read(out, "region-marks.txt")))
          and bool(re.search(r"us-east-1 \(\"us-east-1\"\)", read(out, "region-marks.txt")))),

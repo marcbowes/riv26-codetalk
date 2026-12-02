@@ -15,14 +15,14 @@
         ("Step 4 · A real schema, a million rows, and a bad plan" . 35)
         ("Step 5 · An index, without downtime" . 48)
         ("Step 6 · A race, and foreign keys" . 54)
-        ("Step 7 · JSONB, and an index on an expression" . 85)
-        ("Step 9 · Change data capture" . 96)
-        ("Multi-Region, in a minute" . 105)
-        ("The API, from one prompt" . 106)
-        ("One database, two Regions" . 108)
-        ("The site, from another prompt" . 124)
-        ("20,000 requests a second" . 127)
-        ("Losing a Region" . 129)))
+        ("Step 7 · JSONB, and an index on an expression" . 87)
+        ("Step 9 · Change data capture" . 98)
+        ("Multi-Region, in a minute" . 107)
+        ("The API, from one prompt" . 108)
+        ("One database, two Regions" . 110)
+        ("The site, from another prompt" . 126)
+        ("20,000 requests a second" . 128)
+        ("Losing a Region" . 130)))
 
 ;; The prompts, in order: each gets its own Claude Code pane at `dat401-start'.
 (setq dat401--prompts
@@ -143,7 +143,7 @@ select body, created_at from comments where post_id = :'post_id' order by create
  ;; 48. Step 5 · An index, without downtime (TALK.md line 497): run psql
  (progn (dat401-section "Step 5 · An index, without downtime") (dat401-layout 'a) (dat401-run 'a "create index async posts_recent_idx on posts (created_at) include (title);"))
  ;; 49. run psql
- (dat401-run 'a "select job_id, status, object_name from sys.jobs where job_type = 'INDEX_BUILD';")
+ (dat401-run 'a "select * from sys.jobs;")
  ;; 50. run psql
  (dat401-run 'a "call sys.wait_for_job('<job_id>');")
  ;; 51. recall (Ctrl-R desc limit)
@@ -186,139 +186,141 @@ export PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --hostname $
  (dat401-run 'a "alter table comments add constraint comments_post_fk
 foreign key (post_id) references posts (id) on delete cascade not valid;")
  ;; 69. run psql
- (dat401-run 'a "alter table async comments validate constraint comments_post_fk;")
- ;; 70. run psql
- (dat401-run 'a "call sys.wait_for_job('<job_id>');")
+ (dat401-run 'a "\\d comments")
+ ;; 70. stage: highlight notvalid
+ (dat401-highlight 'a "notvalid")
  ;; 71. run psql
- (dat401-run 'a "select status, details from sys.jobs where job_id = '<job_id>';")
+ (dat401-run 'a "alter table async comments validate constraint comments_post_fk;")
  ;; 72. run psql
- (dat401-run 'a "delete from comments where post_id = :'post_id';")
- ;; 73. recall (Ctrl-R validate constraint)
- (dat401-recall 'a "alter table async comments validate constraint comments_post_fk;" "validate constraint")
- ;; 74. run psql
  (dat401-run 'a "call sys.wait_for_job('<job_id>');")
- ;; 75. run psql · pane A
+ ;; 73. run psql
+ (dat401-run 'a "select status, details from sys.jobs where job_id = '<job_id>';")
+ ;; 74. run psql
+ (dat401-run 'a "delete from comments where post_id = :'post_id';")
+ ;; 75. recall (Ctrl-R validate constraint)
+ (dat401-recall 'a "alter table async comments validate constraint comments_post_fk;" "validate constraint")
+ ;; 76. run psql
+ (dat401-run 'a "call sys.wait_for_job('<job_id>');")
+ ;; 77. run psql · pane A
  (dat401-run 'a "insert into posts (author_id, slug, title, body)
 select id, 'hello-dsql', 'Hello, DSQL', 'again' from users where username = 'marc';")
- ;; 76. run psql · pane B
+ ;; 78. run psql · pane B
  (dat401-run 'b "\\c")
- ;; 77. recall (Ctrl-R slug = 'hello-dsql')
+ ;; 79. recall (Ctrl-R slug = 'hello-dsql')
  (dat401-recall 'a "select id as post_id from posts where slug = 'hello-dsql' \\gset" "slug = 'hello-dsql'")
- ;; 78. recall (Ctrl-R slug = 'hello-dsql')
+ ;; 80. recall (Ctrl-R slug = 'hello-dsql')
  (dat401-recall 'b "select id as post_id from posts where slug = 'hello-dsql' \\gset" "slug = 'hello-dsql'")
- ;; 79. race psql · Pane A
+ ;; 81. race psql · Pane A
  (dat401-run 'a "begin;")
- ;; 80. race psql · Pane A
+ ;; 82. race psql · Pane A
  (dat401-run 'a "delete from posts where id = :'post_id';")
- ;; 81. race psql · Pane B
+ ;; 83. race psql · Pane B
  (dat401-run 'b "begin;")
- ;; 82. race psql · Pane B
- (dat401-run 'b "insert into comments (post_id, user_id, body) values (:'post_id', :'user_id', 'Nice post!');")
- ;; 83. race psql · Pane A
- (dat401-run 'a "commit;")
  ;; 84. race psql · Pane B
+ (dat401-run 'b "insert into comments (post_id, user_id, body) values (:'post_id', :'user_id', 'Nice post!');")
+ ;; 85. race psql · Pane A
+ (dat401-run 'a "commit;")
+ ;; 86. race psql · Pane B
  (dat401-run 'b "commit;")
- ;; 85. Step 7 · JSONB, and an index on an expression (TALK.md line 682): run psql
+ ;; 87. Step 7 · JSONB, and an index on an expression (TALK.md line 689): run psql
  (progn (dat401-section "Step 7 · JSONB, and an index on an expression") (dat401-layout 'a) (dat401-run 'a "select title, metadata from posts limit 2;"))
- ;; 86. run psql
+ ;; 88. run psql
  (dat401-run 'a "explain analyze verbose
 select title, created_at from posts
 where metadata->>'category' = 'databases'
 order by created_at desc limit 20;")
- ;; 87. stage: highlight filter
+ ;; 89. stage: highlight filter
  (dat401-highlight 'a "filter")
- ;; 88. stage: highlight time dpu
+ ;; 90. stage: highlight time dpu
  (dat401-highlight 'a "time" "dpu")
- ;; 89. run psql
+ ;; 91. run psql
  (dat401-run 'a "create index async posts_category_idx on posts ((metadata->>'category'), created_at);")
- ;; 90. run psql
+ ;; 92. run psql
  (dat401-run 'a "call sys.wait_for_job('<job_id>');")
- ;; 91. recall (Ctrl-R = 'databases')
+ ;; 93. recall (Ctrl-R = 'databases')
  (dat401-recall 'a "explain analyze verbose
 select title, created_at from posts
 where metadata->>'category' = 'databases'
 order by created_at desc limit 20;" "= 'databases'")
- ;; 92. stage: highlight scan cond
+ ;; 94. stage: highlight scan cond
  (dat401-highlight 'a "scan" "cond")
- ;; 93. stage: highlight time dpu
+ ;; 95. stage: highlight time dpu
  (dat401-highlight 'a "time" "dpu")
- ;; 94. run psql
+ ;; 96. run psql
  (dat401-run 'a "explain analyze select title from posts where metadata->'category' = '\"databases\"' limit 20;")
- ;; 95. stage: highlight scan filter
+ ;; 97. stage: highlight scan filter
  (dat401-highlight 'a "scan" "filter")
- ;; 96. Step 9 · Change data capture (TALK.md line 795): run shell · pane events
+ ;; 98. Step 9 · Change data capture (TALK.md line 802): run shell · pane events
  (progn (dat401-section "Step 9 · Change data capture") (dat401-layout 'a 'events) (dat401-run 'events "aws kinesis create-stream --stream-name dat401-cdc --stream-mode-details StreamMode=ON_DEMAND --max-record-size-in-ki-b 10240"))
- ;; 97. run shell · pane events
+ ;; 99. run shell · pane events
  (dat401-run 'events "aws iam get-role --role-name dat401-cdc --query Role.Arn")
- ;; 98. run shell · pane events
- (dat401-run 'events "aws kinesis describe-stream-summary --stream-name dat401-cdc")
- ;; 99. stage: highlight StreamARN
- (dat401-highlight 'events "StreamARN")
  ;; 100. run shell · pane events
- (dat401-run 'events "aws dsql create-stream --cluster-identifier ${PGHOST%%.*} --target-definition \"kinesis={streamArn=<kinesis-stream-arn>,roleArn=<cdc-role-arn>}\" --ordering UNORDERED --format JSON")
- ;; 101. run shell · pane events
- (dat401-run 'events "aws dsql wait stream-active --cluster-identifier ${PGHOST%%.*} --stream-identifier <cdc-stream-id>")
+ (dat401-run 'events "aws kinesis describe-stream-summary --stream-name dat401-cdc")
+ ;; 101. stage: highlight StreamARN
+ (dat401-highlight 'events "StreamARN")
  ;; 102. run shell · pane events
+ (dat401-run 'events "aws dsql create-stream --cluster-identifier ${PGHOST%%.*} --target-definition \"kinesis={streamArn=<kinesis-stream-arn>,roleArn=<cdc-role-arn>}\" --ordering UNORDERED --format JSON")
+ ;; 103. run shell · pane events
+ (dat401-run 'events "aws dsql wait stream-active --cluster-identifier ${PGHOST%%.*} --stream-identifier <cdc-stream-id>")
+ ;; 104. run shell · pane events
  (dat401-run 'events "./events/target/release/events --stream <kinesis-stream-arn> --table comments")
- ;; 103. run psql
+ ;; 105. run psql
  (dat401-run 'a "select id as post_id from posts where slug like 'post-%' limit 1 \\gset")
- ;; 104. run psql
+ ;; 106. run psql
  (dat401-run 'a "insert into comments (post_id, user_id, body) values (:'post_id', :'user_id', 'Hello from the stage');")
- ;; 105. Multi-Region, in a minute (TALK.md line 929): stage: cue console: us-west-2.console.aws.amazon.com/dsql/create-cluster/home
+ ;; 107. Multi-Region, in a minute (TALK.md line 936): stage: cue console: us-west-2.console.aws.amazon.com/dsql/create-cluster/home
  (progn (dat401-section "Multi-Region, in a minute") (dat401-layout 'a) (dat401-cue "console: us-west-2.console.aws.amazon.com/dsql/create-cluster/home"))
- ;; 106. The API, from one prompt (TALK.md line 959): prompt, shown in the agent
+ ;; 108. The API, from one prompt (TALK.md line 966): prompt, shown in the agent
  (progn (dat401-section "The API, from one prompt") (dat401-agent "the blog schema is already in the dsql cluster at $PGHOST, read it from teh db. build a typescript crud api for it w/ hono + drizzle orm, using the aurora dsql drizzle adapter. ops: list posts newest first w/ author, get a post w/ its comments + each commenters username, create post, add comment. retry writes on occ conflicts. deploy it to lambda in us-west-2 and us-east-1, one function per region talking to its own regions endpoint, then call every op in both regions to check it works"))
- ;; 107. close the agent
+ ;; 109. close the agent
  (dat401-quit-agent)
- ;; 108. One database, two Regions (TALK.md line 989): paste shell · pane us-west-2 paste
+ ;; 110. One database, two Regions (TALK.md line 996): paste shell · pane us-west-2 paste
  (progn (dat401-section "One database, two Regions") (dat401-layout 'us-west-2 'us-east-1) (dat401-paste 'us-west-2 "export PGHOST=<us-west-2-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require
 export PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --region us-west-2 --hostname $PGHOST --expires-in 3600)\""))
- ;; 109. run psql
+ ;; 111. run psql
  (dat401-run 'us-west-2 "psql")
- ;; 110. stage: highlight region
+ ;; 112. stage: highlight region
  (dat401-highlight 'us-west-2 "region")
- ;; 111. paste shell · pane us-east-1 paste
+ ;; 113. paste shell · pane us-east-1 paste
  (dat401-paste 'us-east-1 "export PGHOST=<us-east-1-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require
 export PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --region us-east-1 --hostname $PGHOST --expires-in 3600)\"")
- ;; 112. run psql
+ ;; 114. run psql
  (dat401-run 'us-east-1 "psql")
- ;; 113. stage: highlight region
+ ;; 115. stage: highlight region
  (dat401-highlight 'us-east-1 "region")
- ;; 114. run psql · both regions (in us-west-2)
- (dat401-run 'us-west-2 "\\timing on")
- ;; 115. run in us-east-1
- (dat401-run 'us-east-1 "\\timing on")
  ;; 116. run psql · both regions (in us-west-2)
- (dat401-run 'us-west-2 "select count(*) from posts;")
- ;; 117. copy into us-east-1
- (dat401-copy-into 'us-west-2 'us-east-1 "select count(*) from posts;")
+ (dat401-run 'us-west-2 "\\timing on")
+ ;; 117. run in us-east-1
+ (dat401-run 'us-east-1 "\\timing on")
  ;; 118. run psql · both regions (in us-west-2)
- (dat401-run 'us-west-2 "select id, title from posts order by created_at desc limit 1;")
+ (dat401-run 'us-west-2 "select count(*) from posts;")
  ;; 119. copy into us-east-1
- (dat401-copy-into 'us-west-2 'us-east-1 "select id, title from posts order by created_at desc limit 1;")
+ (dat401-copy-into 'us-west-2 'us-east-1 "select count(*) from posts;")
  ;; 120. run psql · both regions (in us-west-2)
+ (dat401-run 'us-west-2 "select id, title from posts order by created_at desc limit 1;")
+ ;; 121. copy into us-east-1
+ (dat401-copy-into 'us-west-2 'us-east-1 "select id, title from posts order by created_at desc limit 1;")
+ ;; 122. run psql · both regions (in us-west-2)
  (dat401-run 'us-west-2 "\\timing off")
- ;; 121. run in us-east-1
+ ;; 123. run in us-east-1
  (dat401-run 'us-east-1 "\\timing off")
- ;; 122. run psql · pane us-west-2
+ ;; 124. run psql · pane us-west-2
  (dat401-run 'us-west-2 "update posts set title = title || ' (live from re:Invent)' where id = '<post-id>';")
- ;; 123. recall (Ctrl-R desc limit 1)
+ ;; 125. recall (Ctrl-R desc limit 1)
  (dat401-recall 'us-east-1 "select id, title from posts order by created_at desc limit 1;" "desc limit 1")
- ;; 124. The site, from another prompt (TALK.md line 1052): prompt, shown in the agent
+ ;; 126. The site, from another prompt (TALK.md line 1059): prompt, shown in the agent
  (progn (dat401-section "The site, from another prompt") (dat401-agent "now a web app for the blog api: react + vite, deployed on s3 + cloudfront. show one region by default (a ?region= param picks), with a toggle to show both regions side by side so i can open a post in one and watch a comment i write there show up in teh other. show the round trip and the db time for every request"))
- ;; 125. close the agent
- (dat401-quit-agent)
- ;; 126. run shell
- (dat401-run 'shell ": open <blog-url>")
- ;; 127. 20,000 requests a second (TALK.md line 1117): run shell
+ ;; 127. close the agent, then cue browser: <blog-url>
+ (progn (dat401-quit-agent) (dat401-cue "browser: <blog-url>"))
+ ;; 128. 20,000 requests a second (TALK.md line 1122): run shell
  (progn (dat401-section "20,000 requests a second") (dat401-layout 'load) (dat401-run 'load "cd demo/loadgen"))
- ;; 128. run shell
+ ;; 129. run shell
  (dat401-run 'load "./target/release/loadgen --run-on-ec2 --rps 20000 --title \"DAT403\"")
- ;; 129. Losing a Region (TALK.md line 1164): run shell
+ ;; 130. Losing a Region (TALK.md line 1169): run shell
  (progn (dat401-section "Losing a Region") (dat401--show 'shell) (dat401-run 'shell "aws fis start-experiment --region us-east-1 --experiment-template-id <fis-template-id> --query experiment.id --output text"))
- ;; 130. stage: send f to load, then cue browser
+ ;; 131. stage: send f to load, then cue browser
  (progn (dat401-send-keys 'load "f") (dat401-cue "browser"))
- ;; 131. run shell, then cue browser
+ ;; 132. run shell, then cue browser
  (progn (dat401-run 'shell "aws fis stop-experiment --region us-east-1 --id <fis-experiment-id> --query experiment.state.status --output text") (dat401-cue "browser"))
  )
 

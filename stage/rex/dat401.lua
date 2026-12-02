@@ -816,7 +816,8 @@ end
 -- A reminder for a move only the presenter can make (switch to the browser):
 -- shown as the window's label until the next press.
 function ops.cue(op)
-  rex.call("session.set_window_label", { session_id = S, window_id = state.window_id, label = "\226\134\146 " .. op.text })
+  local text = resolve(op.text, "shell")   -- <blog-url>, from outputs.json
+  rex.call("session.set_window_label", { session_id = S, window_id = state.window_id, label = "\226\134\146 " .. text })
 end
 
 -- A file, read-only, from its first excerpted line.

@@ -482,7 +482,8 @@ where it is."
 switch to the browser): a quiet note in the echo area, once the command
 before it is done. The clicker can't follow focus out of Emacs."
   (unless dat401--fast
-    (let ((message-log-max nil))
+    (let ((message-log-max nil)
+          (what (dat401--resolve what 'shell)))     ; <blog-url>, from outputs.json
       (message "%s" (propertize (concat "\u2192 " what) 'face 'shadow)))))
 
 ;;;; Placeholders
@@ -545,7 +546,16 @@ Wi-Fi makes a live load take minutes). Its progress is in stage/.preload.log."
           (process-environment (dat401--env 'shell)))
       (make-process :name "dat401-preload" :buffer (get-buffer-create " *dat401-preload*")
                     :command '("bash" "-c" "stage/preload.sh > stage/.preload.log 2>&1")
-                    :noquery t))))
+                    :noquery t
+                    ;; Say when it's done, so you know you're good to go.
+                    :sentinel (lambda (proc _event)
+                                (unless (process-live-p proc)
+                                  (let ((file (expand-file-name dat401--preloaded-file dat401-repo)))
+                                    (if (and (zerop (process-exit-status proc)) (file-exists-p file))
+                                        (message "DAT403: the preloaded cluster is ready (%s). Good to go."
+                                                 (string-trim (with-temp-buffer (insert-file-contents file)
+                                                                                (buffer-string))))
+                                      (message "DAT403: the preload FAILED: see stage/.preload.log")))))))))
 
 (defun dat401--preloaded-endpoint ()
   "The preloaded cluster's endpoint, waiting (up to 5 minutes) for stage/preload.sh
@@ -731,6 +741,7 @@ mark's regexp, matched as if the terminal hadn't wrapped long lines."
     ("cond" . "\\(Index Cond: [^\n]+\\)")
     ("time" . "\\(Execution Time: [0-9.]+ ms\\)")
     ("region" . "PGHOST=[a-z0-9]+\\.dsql\\.\\([a-z]+-[a-z]+-[0-9]\\)\\.on\\.aws")
+    ("notvalid" . "\\(\"[a-z_]+\" FOREIGN KEY[^\n]*NOT VALID\\)")
     ("dpu" . "\\(Total: [0-9.]+ DPU\\)"))
   "Parts of an EXPLAIN ANALYZE plan to highlight by name. Anything else is a
 JSON field.")

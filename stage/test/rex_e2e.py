@@ -165,8 +165,8 @@ def main():
             ("both agents started, prompts in, at start", notes["agents prepared"] == ["claude-1", "claude-2"]),
             ("both prompts shown whole, never submitted",
              agents.count("build a typescript crud api") == 1 and agents.count("now a web app for the blog api") == 1),
-            ("the site opened from the shell, the console only cued",
-             "console.aws.amazon.com" not in shell and bool(re.search(r": open https://\S+\.cloudfront\.net", shell))),
+            ("the site and the console only cued",
+             "console.aws.amazon.com" not in shell and "cloudfront.net" not in shell),
             ("a psql in each Region", "dsql.us-west-2.on.aws" in west and "dsql.us-east-1.on.aws" in east
              and "postgres=>" in west and "postgres=>" in east),
             ("timed in both", all("Timing is on." in p and "Timing is off." in p for p in (west, east))),

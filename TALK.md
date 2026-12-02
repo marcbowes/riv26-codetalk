@@ -513,7 +513,7 @@ It returned instantly with a job ID. The index builds in the background, on a
 table that keeps taking writes:
 
 ```sql
-SELECT job_id, status, object_name FROM sys.jobs WHERE job_type = 'INDEX_BUILD';
+SELECT * FROM sys.jobs;
 CALL sys.wait_for_job('sdtn7gjobfeglgjbysgk3pog4i');      -- about 25 s on 100k posts
 ```
 
@@ -600,7 +600,14 @@ you add the key in two steps:
 ```sql
 ALTER TABLE comments ADD CONSTRAINT comments_post_fk
   FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE NOT VALID;
+\d comments
+```
 
+<!-- stage: highlight notvalid -->
+
+The key is there, marked `NOT VALID`.
+
+```sql
 ALTER TABLE ASYNC comments VALIDATE CONSTRAINT comments_post_fk;   -- returns a job_id
 CALL sys.wait_for_job('<job_id>');                                 -- succeeded = f
 SELECT status, details FROM sys.jobs WHERE job_id = '<job_id>';
@@ -1057,9 +1064,7 @@ Then the web app:
 now a web app for the blog api: react + vite, deployed on s3 + cloudfront. show one region by default (a ?region= param picks), with a toggle to show both regions side by side so i can open a post in one and watch a comment i write there show up in teh other. show the round trip and the db time for every request
 ```
 
-```sh
-: open <blog-url>
-```
+<!-- stage: cue browser: <blog-url> -->
 
 This is what a reader near us-west-2 sees: the blog, from the us-west-2 API.
 The first post's title is the one we just changed in psql. In production you'd

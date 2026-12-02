@@ -26,7 +26,7 @@ export class FisStack extends cdk.Stack {
 
     const role = new iam.Role(this, "Role", {
       roleName: fisRoleName(this.region),
-      description: `DAT401: lets AWS FIS fail connections to the ${this.region} DSQL cluster`,
+      description: `DAT403: lets AWS FIS fail connections to the ${this.region} DSQL cluster`,
       assumedBy: new iam.ServicePrincipal("fis.amazonaws.com", {
         conditions: { StringEquals: { "aws:SourceAccount": this.account } },
       }),
@@ -53,7 +53,7 @@ export class FisStack extends cdk.Stack {
     );
 
     const template = new fis.CfnExperimentTemplate(this, "BlockRegion", {
-      description: `DAT401: ${this.region}'s Aurora DSQL endpoint refuses connections`,
+      description: `DAT403: ${this.region}'s Aurora DSQL endpoint refuses connections`,
       roleArn: role.roleArn,
       stopConditions: [{ source: "none" }],
       targets: {

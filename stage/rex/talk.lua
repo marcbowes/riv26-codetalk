@@ -12,12 +12,12 @@ return {
     {"Step 4 · A real schema, a million rows, and a bad plan", 32},
     {"Step 5 · An index, without downtime", 40},
     {"Step 6 · A race, and foreign keys", 44},
-    {"Step 7 · JSONB, and an index on an expression", 75},
-    {"Step 9 · Change data capture", 81},
-    {"Multi-Region, in a minute", 89},
-    {"The API, from one prompt", 90},
-    {"One database, two Regions", 92},
-    {"The site, from another prompt", 106},
+    {"Step 7 · JSONB, and an index on an expression", 76},
+    {"Step 9 · Change data capture", 82},
+    {"Multi-Region, in a minute", 90},
+    {"The API, from one prompt", 91},
+    {"One database, two Regions", 93},
+    {"The site, from another prompt", 107},
     {"20,000 requests a second", 109},
     {"Losing a Region", 111},
   },
@@ -107,8 +107,8 @@ return {
     {{op = "run", panes = {"a"}, text = "explain analyze verbose\nselect body, created_at from comments where post_id = :'post_id' order by created_at;"}},
     -- 40. Step 5 · An index, without downtime; layout a; run in a: create index async posts_recent_idx on posts (created_at) in
     {{op = "section", title = "Step 5 · An index, without downtime"}, {op = "layout", panes = {"a"}}, {op = "run", panes = {"a"}, text = "create index async posts_recent_idx on posts (created_at) include (title);"}},
-    -- 41. run in a: select job_id, status, object_name from sys.jobs where job_t
-    {{op = "run", panes = {"a"}, text = "select job_id, status, object_name from sys.jobs where job_type = 'INDEX_BUILD';"}},
+    -- 41. run in a: select * from sys.jobs;
+    {{op = "run", panes = {"a"}, text = "select * from sys.jobs;"}},
     -- 42. run in a: call sys.wait_for_job('<job_id>');
     {{op = "run", panes = {"a"}, text = "call sys.wait_for_job('<job_id>');"}},
     -- 43. recall in a: explain analyze verbose
@@ -143,106 +143,106 @@ return {
     {{op = "run", panes = {"a"}, text = "select comment_id, body from comments where post_id = :'post_id';"}},
     -- 58. run in a: alter table comments add constraint comments_post_fk
     {{op = "run", panes = {"a"}, text = "alter table comments add constraint comments_post_fk\nforeign key (post_id) references posts (id) on delete cascade not valid;"}},
-    -- 59. run in a: alter table async comments validate constraint comments_post
+    -- 59. run in a: \d comments
+    {{op = "run", panes = {"a"}, text = "\\d comments"}},
+    -- 60. run in a: alter table async comments validate constraint comments_post
     {{op = "run", panes = {"a"}, text = "alter table async comments validate constraint comments_post_fk;"}},
-    -- 60. run in a: call sys.wait_for_job('<job_id>');
+    -- 61. run in a: call sys.wait_for_job('<job_id>');
     {{op = "run", panes = {"a"}, text = "call sys.wait_for_job('<job_id>');"}},
-    -- 61. run in a: select status, details from sys.jobs where job_id = '<job_id
+    -- 62. run in a: select status, details from sys.jobs where job_id = '<job_id
     {{op = "run", panes = {"a"}, text = "select status, details from sys.jobs where job_id = '<job_id>';"}},
-    -- 62. run in a: delete from comments where post_id = :'post_id';
+    -- 63. run in a: delete from comments where post_id = :'post_id';
     {{op = "run", panes = {"a"}, text = "delete from comments where post_id = :'post_id';"}},
-    -- 63. recall in a: alter table async comments validate constraint comments_post
+    -- 64. recall in a: alter table async comments validate constraint comments_post
     {{op = "recall", pane = "a", search = "validate constraint", text = "alter table async comments validate constraint comments_post_fk;"}},
-    -- 64. run in a: call sys.wait_for_job('<job_id>');
+    -- 65. run in a: call sys.wait_for_job('<job_id>');
     {{op = "run", panes = {"a"}, text = "call sys.wait_for_job('<job_id>');"}},
-    -- 65. run in a: insert into posts (author_id, slug, title, body)
+    -- 66. run in a: insert into posts (author_id, slug, title, body)
     {{op = "run", panes = {"a"}, text = "insert into posts (author_id, slug, title, body)\nselect id, 'hello-dsql', 'Hello, DSQL', 'again' from users where username = 'marc';"}},
-    -- 66. run in b: \c
+    -- 67. run in b: \c
     {{op = "run", panes = {"b"}, text = "\\c"}},
-    -- 67. recall in a: select id as post_id from posts where slug = 'hello-dsql' \g
+    -- 68. recall in a: select id as post_id from posts where slug = 'hello-dsql' \g
     {{op = "recall", pane = "a", search = "slug = 'hello-dsql'", text = "select id as post_id from posts where slug = 'hello-dsql' \\gset"}},
-    -- 68. recall in b: select id as post_id from posts where slug = 'hello-dsql' \g
+    -- 69. recall in b: select id as post_id from posts where slug = 'hello-dsql' \g
     {{op = "recall", pane = "b", search = "slug = 'hello-dsql'", text = "select id as post_id from posts where slug = 'hello-dsql' \\gset"}},
-    -- 69. run in a: begin;
+    -- 70. run in a: begin;
     {{op = "run", panes = {"a"}, text = "begin;"}},
-    -- 70. run in a: delete from posts where id = :'post_id';
+    -- 71. run in a: delete from posts where id = :'post_id';
     {{op = "run", panes = {"a"}, text = "delete from posts where id = :'post_id';"}},
-    -- 71. run in b: begin;
+    -- 72. run in b: begin;
     {{op = "run", panes = {"b"}, text = "begin;"}},
-    -- 72. run in b: insert into comments (post_id, user_id, body) values (:'post
+    -- 73. run in b: insert into comments (post_id, user_id, body) values (:'post
     {{op = "run", panes = {"b"}, text = "insert into comments (post_id, user_id, body) values (:'post_id', :'user_id', 'Nice post!');"}},
-    -- 73. run in a: commit;
+    -- 74. run in a: commit;
     {{op = "run", panes = {"a"}, text = "commit;"}},
-    -- 74. run in b: commit;
+    -- 75. run in b: commit;
     {{op = "run", panes = {"b"}, text = "commit;"}},
-    -- 75. Step 7 · JSONB, and an index on an expression; layout a; run in a: select title, metadata from posts limit 2;
+    -- 76. Step 7 · JSONB, and an index on an expression; layout a; run in a: select title, metadata from posts limit 2;
     {{op = "section", title = "Step 7 · JSONB, and an index on an expression"}, {op = "layout", panes = {"a"}}, {op = "run", panes = {"a"}, text = "select title, metadata from posts limit 2;"}},
-    -- 76. run in a: explain analyze verbose
+    -- 77. run in a: explain analyze verbose
     {{op = "run", panes = {"a"}, text = "explain analyze verbose\nselect title, created_at from posts\nwhere metadata->>'category' = 'databases'\norder by created_at desc limit 20;"}},
-    -- 77. run in a: create index async posts_category_idx on posts ((metadata->>
+    -- 78. run in a: create index async posts_category_idx on posts ((metadata->>
     {{op = "run", panes = {"a"}, text = "create index async posts_category_idx on posts ((metadata->>'category'), created_at);"}},
-    -- 78. run in a: call sys.wait_for_job('<job_id>');
+    -- 79. run in a: call sys.wait_for_job('<job_id>');
     {{op = "run", panes = {"a"}, text = "call sys.wait_for_job('<job_id>');"}},
-    -- 79. recall in a: explain analyze verbose
+    -- 80. recall in a: explain analyze verbose
     {{op = "recall", pane = "a", search = "= 'databases'", text = "explain analyze verbose\nselect title, created_at from posts\nwhere metadata->>'category' = 'databases'\norder by created_at desc limit 20;"}},
-    -- 80. run in a: explain analyze select title from posts where metadata->'cat
+    -- 81. run in a: explain analyze select title from posts where metadata->'cat
     {{op = "run", panes = {"a"}, text = "explain analyze select title from posts where metadata->'category' = '\"databases\"' limit 20;"}},
-    -- 81. Step 9 · Change data capture; layout a events; run in events: aws kinesis create-stream --stream-name dat401-cdc --stream-
+    -- 82. Step 9 · Change data capture; layout a events; run in events: aws kinesis create-stream --stream-name dat401-cdc --stream-
     {{op = "section", title = "Step 9 · Change data capture"}, {op = "layout", panes = {"a", "events"}}, {op = "run", panes = {"events"}, text = "aws kinesis create-stream --stream-name dat401-cdc --stream-mode-details StreamMode=ON_DEMAND --max-record-size-in-ki-b 10240"}},
-    -- 82. run in events: aws iam get-role --role-name dat401-cdc --query Role.Arn
+    -- 83. run in events: aws iam get-role --role-name dat401-cdc --query Role.Arn
     {{op = "run", panes = {"events"}, text = "aws iam get-role --role-name dat401-cdc --query Role.Arn"}},
-    -- 83. run in events: aws kinesis describe-stream-summary --stream-name dat401-cdc
+    -- 84. run in events: aws kinesis describe-stream-summary --stream-name dat401-cdc
     {{op = "run", panes = {"events"}, text = "aws kinesis describe-stream-summary --stream-name dat401-cdc"}},
-    -- 84. run in events: aws dsql create-stream --cluster-identifier ${PGHOST%%.*} --
+    -- 85. run in events: aws dsql create-stream --cluster-identifier ${PGHOST%%.*} --
     {{op = "run", panes = {"events"}, text = "aws dsql create-stream --cluster-identifier ${PGHOST%%.*} --target-definition \"kinesis={streamArn=<kinesis-stream-arn>,roleArn=<cdc-role-arn>}\" --ordering UNORDERED --format JSON"}},
-    -- 85. run in events: aws dsql wait stream-active --cluster-identifier ${PGHOST%%.
+    -- 86. run in events: aws dsql wait stream-active --cluster-identifier ${PGHOST%%.
     {{op = "run", panes = {"events"}, text = "aws dsql wait stream-active --cluster-identifier ${PGHOST%%.*} --stream-identifier <cdc-stream-id>"}},
-    -- 86. run in events: ./events/target/release/events --stream <kinesis-stream-arn>
+    -- 87. run in events: ./events/target/release/events --stream <kinesis-stream-arn>
     {{op = "run", panes = {"events"}, text = "./events/target/release/events --stream <kinesis-stream-arn> --table comments"}},
-    -- 87. run in a: select id as post_id from posts where slug like 'post-%' lim
+    -- 88. run in a: select id as post_id from posts where slug like 'post-%' lim
     {{op = "run", panes = {"a"}, text = "select id as post_id from posts where slug like 'post-%' limit 1 \\gset"}},
-    -- 88. run in a: insert into comments (post_id, user_id, body) values (:'post
+    -- 89. run in a: insert into comments (post_id, user_id, body) values (:'post
     {{op = "run", panes = {"a"}, text = "insert into comments (post_id, user_id, body) values (:'post_id', :'user_id', 'Hello from the stage');"}},
-    -- 89. Multi-Region, in a minute; layout a; cue console: us-west-2.console.aws.amazon.com/dsql/create-cluster/home
+    -- 90. Multi-Region, in a minute; layout a; cue console: us-west-2.console.aws.amazon.com/dsql/create-cluster/home
     {{op = "section", title = "Multi-Region, in a minute"}, {op = "layout", panes = {"a"}}, {op = "cue", text = "console: us-west-2.console.aws.amazon.com/dsql/create-cluster/home"}},
-    -- 90. The API, from one prompt; agent
+    -- 91. The API, from one prompt; agent
     {{op = "section", title = "The API, from one prompt"}, {op = "agent", text = "the blog schema is already in the dsql cluster at $PGHOST, read it from teh db. build a typescript crud api for it w/ hono + drizzle orm, using the aurora dsql drizzle adapter. ops: list posts newest first w/ author, get a post w/ its comments + each commenters username, create post, add comment. retry writes on occ conflicts. deploy it to lambda in us-west-2 and us-east-1, one function per region talking to its own regions endpoint, then call every op in both regions to check it works"}},
-    -- 91. quit_agent
+    -- 92. quit_agent
     {{op = "quit_agent"}},
-    -- 92. One database, two Regions; layout us-west-2 us-east-1; paste in us-west-2: export PGHOST=<us-west-2-endpoint> PGUSER=admin PGDATABASE=p
+    -- 93. One database, two Regions; layout us-west-2 us-east-1; paste in us-west-2: export PGHOST=<us-west-2-endpoint> PGUSER=admin PGDATABASE=p
     {{op = "section", title = "One database, two Regions"}, {op = "layout", panes = {"us-west-2", "us-east-1"}}, {op = "paste", pane = "us-west-2", text = "export PGHOST=<us-west-2-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require\nexport PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --region us-west-2 --hostname $PGHOST --expires-in 3600)\""}},
-    -- 93. run in us-west-2: psql
+    -- 94. run in us-west-2: psql
     {{op = "run", panes = {"us-west-2"}, text = "psql"}},
-    -- 94. paste in us-east-1: export PGHOST=<us-east-1-endpoint> PGUSER=admin PGDATABASE=p
+    -- 95. paste in us-east-1: export PGHOST=<us-east-1-endpoint> PGUSER=admin PGDATABASE=p
     {{op = "paste", pane = "us-east-1", text = "export PGHOST=<us-east-1-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require\nexport PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --region us-east-1 --hostname $PGHOST --expires-in 3600)\""}},
-    -- 95. run in us-east-1: psql
+    -- 96. run in us-east-1: psql
     {{op = "run", panes = {"us-east-1"}, text = "psql"}},
-    -- 96. run in us-west-2: \timing on
+    -- 97. run in us-west-2: \timing on
     {{op = "run", panes = {"us-west-2"}, text = "\\timing on"}},
-    -- 97. run in us-east-1: \timing on
+    -- 98. run in us-east-1: \timing on
     {{op = "run", panes = {"us-east-1"}, text = "\\timing on"}},
-    -- 98. run in us-west-2: select count(*) from posts;
+    -- 99. run in us-west-2: select count(*) from posts;
     {{op = "run", panes = {"us-west-2"}, text = "select count(*) from posts;"}},
-    -- 99. copy us-west-2 -> us-east-1
+    -- 100. copy us-west-2 -> us-east-1
     {{op = "copy_into", ["from"] = "us-west-2", text = "select count(*) from posts;", to = "us-east-1"}},
-    -- 100. run in us-west-2: select id, title from posts order by created_at desc limit 1
+    -- 101. run in us-west-2: select id, title from posts order by created_at desc limit 1
     {{op = "run", panes = {"us-west-2"}, text = "select id, title from posts order by created_at desc limit 1;"}},
-    -- 101. copy us-west-2 -> us-east-1
+    -- 102. copy us-west-2 -> us-east-1
     {{op = "copy_into", ["from"] = "us-west-2", text = "select id, title from posts order by created_at desc limit 1;", to = "us-east-1"}},
-    -- 102. run in us-west-2: \timing off
+    -- 103. run in us-west-2: \timing off
     {{op = "run", panes = {"us-west-2"}, text = "\\timing off"}},
-    -- 103. run in us-east-1: \timing off
+    -- 104. run in us-east-1: \timing off
     {{op = "run", panes = {"us-east-1"}, text = "\\timing off"}},
-    -- 104. run in us-west-2: update posts set title = title || ' (live from re:Invent)' w
+    -- 105. run in us-west-2: update posts set title = title || ' (live from re:Invent)' w
     {{op = "run", panes = {"us-west-2"}, text = "update posts set title = title || ' (live from re:Invent)' where id = '<post-id>';"}},
-    -- 105. recall in us-east-1: select id, title from posts order by created_at desc limit 1
+    -- 106. recall in us-east-1: select id, title from posts order by created_at desc limit 1
     {{op = "recall", pane = "us-east-1", search = "desc limit 1", text = "select id, title from posts order by created_at desc limit 1;"}},
-    -- 106. The site, from another prompt; agent
+    -- 107. The site, from another prompt; agent
     {{op = "section", title = "The site, from another prompt"}, {op = "agent", text = "now a web app for the blog api: react + vite, deployed on s3 + cloudfront. show one region by default (a ?region= param picks), with a toggle to show both regions side by side so i can open a post in one and watch a comment i write there show up in teh other. show the round trip and the db time for every request"}},
-    -- 107. quit_agent
-    {{op = "quit_agent"}},
-    -- 108. run in shell: : open <blog-url>
-    {{op = "run", panes = {"shell"}, text = ": open <blog-url>"}},
+    -- 108. quit_agent; cue browser: <blog-url>
+    {{op = "quit_agent"}, {op = "cue", text = "browser: <blog-url>"}},
     -- 109. 20,000 requests a second; layout load; run in load: cd demo/loadgen
     {{op = "section", title = "20,000 requests a second"}, {op = "layout", panes = {"load"}}, {op = "run", panes = {"load"}, text = "cd demo/loadgen"}},
     -- 110. run in load: ./target/release/loadgen --run-on-ec2 --rps 20000 --title "D
