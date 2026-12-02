@@ -81,7 +81,7 @@ The binary's full `--help` explains every flag. The important ones:
 | `--ramp SECS` | 60 | Linear ramp from zero. Gentle on purpose (see below). |
 | `--duration` | until Ctrl-C | `90s`, `10m`, `1h30m`. |
 | `--mix R/W` | `90/10` | Plus `--list-share` (40), `--category-share` (50), `--new-post-share` (0). |
-| `--connections N` | 2048 | Max connections, which equals max in-flight requests, per Region. |
+| `--connections N` | 8192 | Max connections, which equals max in-flight requests, per Region. In flight = rate × latency, so a slow tail needs headroom, and hit-the-target mode puts all of it on one Region (2,048 capped one Region at about 14,000 req/s). |
 | `--failover` | 50/50 | Start in hit-the-target mode; `f` switches while it runs (see [Failover](#failover)). |
 | `--timeout`, `--connect-timeout` | 10 s, 5 s | |
 | `--threads N` | CPUs | Tokio worker threads. |

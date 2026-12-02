@@ -219,8 +219,8 @@ return {
     {{op = "run", panes = {"us-east-1"}, text = "psql"}},
     -- 96. run in us-west-2: \timing on
     {{op = "run", panes = {"us-west-2"}, text = "\\timing on"}},
-    -- 97. copy us-west-2 -> us-east-1
-    {{op = "copy_into", ["from"] = "us-west-2", text = "\\timing on", to = "us-east-1"}},
+    -- 97. run in us-east-1: \timing on
+    {{op = "run", panes = {"us-east-1"}, text = "\\timing on"}},
     -- 98. run in us-west-2: select count(*) from posts;
     {{op = "run", panes = {"us-west-2"}, text = "select count(*) from posts;"}},
     -- 99. copy us-west-2 -> us-east-1
@@ -231,8 +231,8 @@ return {
     {{op = "copy_into", ["from"] = "us-west-2", text = "select id, title from posts order by created_at desc limit 1;", to = "us-east-1"}},
     -- 102. run in us-west-2: \timing off
     {{op = "run", panes = {"us-west-2"}, text = "\\timing off"}},
-    -- 103. copy us-west-2 -> us-east-1
-    {{op = "copy_into", ["from"] = "us-west-2", text = "\\timing off", to = "us-east-1"}},
+    -- 103. run in us-east-1: \timing off
+    {{op = "run", panes = {"us-east-1"}, text = "\\timing off"}},
     -- 104. run in us-west-2: update posts set title = title || ' (live from re:Invent)' w
     {{op = "run", panes = {"us-west-2"}, text = "update posts set title = title || ' (live from re:Invent)' where id = '<post-id>';"}},
     -- 105. recall in us-east-1: select id, title from posts order by created_at desc limit 1
@@ -241,8 +241,8 @@ return {
     {{op = "section", title = "The site, from another prompt"}, {op = "agent", text = "now a web app for the blog api: react + vite, deployed on s3 + cloudfront. show one region by default (a ?region= param picks), with a toggle to show both regions side by side so i can open a post in one and watch a comment i write there show up in teh other. show the round trip and the db time for every request"}},
     -- 107. quit_agent
     {{op = "quit_agent"}},
-    -- 108. run in shell: open <blog-url>
-    {{op = "run", panes = {"shell"}, text = "open <blog-url>"}},
+    -- 108. run in shell: : open <blog-url>
+    {{op = "run", panes = {"shell"}, text = ": open <blog-url>"}},
     -- 109. 20,000 requests a second; layout load; run in load: cd demo/loadgen
     {{op = "section", title = "20,000 requests a second"}, {op = "layout", panes = {"load"}}, {op = "run", panes = {"load"}, text = "cd demo/loadgen"}},
     -- 110. run in load: ./target/release/loadgen --run-on-ec2 --rps 20000 --title "D

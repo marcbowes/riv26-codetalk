@@ -22,7 +22,7 @@ export const apiRoleName = (region: string) => `dat401-blog-api-${region}`;
 /** Database role the API connects as. */
 export const DB_USER = "blog_app";
 
-export const DASHBOARD_NAME = "DAT401-Blog";
+export const DASHBOARD_NAME = "DAT403-Blog";
 
 export const REGION_NAMES: Record<string, string> = {
   "us-east-1": "N. Virginia",

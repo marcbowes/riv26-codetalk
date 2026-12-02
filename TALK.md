@@ -1058,7 +1058,7 @@ now a web app for the blog api: react + vite, deployed on s3 + cloudfront. show 
 ```
 
 ```sh
-open <blog-url>
+: open <blog-url>
 ```
 
 This is what a reader near us-west-2 sees: the blog, from the us-west-2 API.
@@ -1087,9 +1087,11 @@ blog that's 90% reads, that's the right trade-off.
 <details>
 <summary>Presenter notes</summary>
 
-- F12 closes the prompt and types the `open` in the shell below the two psql
-  panes. The browser comes forward on the site. ⌘-Tab back to Emacs for the
-  load test.
+- F12 closes the prompt and types `: open <the site>` in the shell below the
+  two psql panes. `:` does nothing, so nothing opens: have the site open
+  already and ⌘-Tab to it. If you've closed its tab, ↑, delete the `: `, Enter.
+  (Not `#`: your zsh doesn't take comments at the prompt.) ⌘-Tab back to Emacs
+  for the load test.
 - `demo/preflight.sh` ~30 minutes before warms both APIs, so the first click
   isn't a cold start. It ends by printing the site and dashboard URLs. They're
   in `demo/outputs.json`, which isn't committed: this repo is public, and the

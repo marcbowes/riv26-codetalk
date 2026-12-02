@@ -143,8 +143,8 @@ for i in 0 1; do
   fi
 done
 
-dash="$(aws cloudwatch get-dashboard --region "$REGION_A" --dashboard-name DAT401-Blog --query DashboardName --output text 2>/dev/null)"
-if [[ "$dash" == "DAT401-Blog" ]]; then ok "CloudWatch dashboard DAT401-Blog ($REGION_A)"; else fail "dashboard DAT401-Blog missing"; fi
+dash="$(aws cloudwatch get-dashboard --region "$REGION_A" --dashboard-name DAT403-Blog --query DashboardName --output text 2>/dev/null)"
+if [[ "$dash" == "DAT403-Blog" ]]; then ok "CloudWatch dashboard DAT403-Blog ($REGION_A)"; else fail "dashboard DAT403-Blog missing"; fi
 
 # ---------------------------------------------------------------------------
 section "Load generator host"

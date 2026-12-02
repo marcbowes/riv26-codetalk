@@ -303,8 +303,12 @@ def step_forms(step):
                 for stmt in statements(text, lang):
                     add([first], "%s %s (in %s)" % (kind.lower(), b.get("target") or "", first),
                         "(dat401-run '%s %s)" % (first, el(stmt)))
-                    add([second], "copy into %s" % second,
-                        "(dat401-copy-into '%s '%s %s)" % (first, second, el(stmt)))
+                    if stmt.lstrip().startswith("\\"):
+                        # A psql command (\\timing): quicker to type than to copy.
+                        add([second], "run in %s" % second, "(dat401-run '%s %s)" % (second, el(stmt)))
+                    else:
+                        add([second], "copy into %s" % second,
+                            "(dat401-copy-into '%s '%s %s)" % (first, second, el(stmt)))
             elif "paste" in (b.get("target") or "").lower().split():
                 block, then = split_paste(text)
                 add(panes, "paste %s" % b.get("target"),
@@ -502,7 +506,10 @@ def rex_presses(step):
                 first, second = panes
                 for stmt in statements(text, lang):
                     add([{"op": "run", "panes": [first], "text": stmt}])
-                    add([{"op": "copy_into", "from": first, "to": second, "text": stmt}])
+                    if stmt.lstrip().startswith("\\"):
+                        add([{"op": "run", "panes": [second], "text": stmt}])
+                    else:
+                        add([{"op": "copy_into", "from": first, "to": second, "text": stmt}])
             elif "paste" in (b.get("target") or "").lower().split():
                 block, then = split_paste(text)
                 add([{"op": "paste", "pane": panes[0], "text": block}])

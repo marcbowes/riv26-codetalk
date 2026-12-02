@@ -286,8 +286,8 @@ export PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --region us-
  (dat401-highlight 'us-east-1 "region")
  ;; 114. run psql · both regions (in us-west-2)
  (dat401-run 'us-west-2 "\\timing on")
- ;; 115. copy into us-east-1
- (dat401-copy-into 'us-west-2 'us-east-1 "\\timing on")
+ ;; 115. run in us-east-1
+ (dat401-run 'us-east-1 "\\timing on")
  ;; 116. run psql · both regions (in us-west-2)
  (dat401-run 'us-west-2 "select count(*) from posts;")
  ;; 117. copy into us-east-1
@@ -298,8 +298,8 @@ export PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --region us-
  (dat401-copy-into 'us-west-2 'us-east-1 "select id, title from posts order by created_at desc limit 1;")
  ;; 120. run psql · both regions (in us-west-2)
  (dat401-run 'us-west-2 "\\timing off")
- ;; 121. copy into us-east-1
- (dat401-copy-into 'us-west-2 'us-east-1 "\\timing off")
+ ;; 121. run in us-east-1
+ (dat401-run 'us-east-1 "\\timing off")
  ;; 122. run psql · pane us-west-2
  (dat401-run 'us-west-2 "update posts set title = title || ' (live from re:Invent)' where id = '<post-id>';")
  ;; 123. recall (Ctrl-R desc limit 1)
@@ -309,12 +309,12 @@ export PGPASSWORD=\"$(aws dsql generate-db-connect-admin-auth-token --region us-
  ;; 125. close the agent
  (dat401-quit-agent)
  ;; 126. run shell
- (dat401-run 'shell "open <blog-url>")
- ;; 127. 20,000 requests a second (TALK.md line 1115): run shell
+ (dat401-run 'shell ": open <blog-url>")
+ ;; 127. 20,000 requests a second (TALK.md line 1117): run shell
  (progn (dat401-section "20,000 requests a second") (dat401-layout 'load) (dat401-run 'load "cd demo/loadgen"))
  ;; 128. run shell
  (dat401-run 'load "./target/release/loadgen --run-on-ec2 --rps 20000 --title \"DAT403\"")
- ;; 129. Losing a Region (TALK.md line 1162): run shell
+ ;; 129. Losing a Region (TALK.md line 1164): run shell
  (progn (dat401-section "Losing a Region") (dat401--show 'shell) (dat401-run 'shell "aws fis start-experiment --region us-east-1 --experiment-template-id <fis-template-id> --query experiment.id --output text"))
  ;; 130. stage: send f to load, then cue browser
  (progn (dat401-send-keys 'load "f") (dat401-cue "browser"))

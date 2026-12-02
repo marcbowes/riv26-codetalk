@@ -182,7 +182,10 @@ pub struct Args {
     #[arg(
         long,
         value_name = "N",
-        default_value_t = 2048,
+        // 2,048 capped one Region at ~14k req/s when a slow tail (p99 1.5-4 s
+        // through CloudFront, demo day 2026-12-02) held connections open, and
+        // hit the target mode needs one Region to carry all 20,000.
+        default_value_t = 8192,
         help_heading = "HTTP",
         long_help = CONNECTIONS_LONG_HELP
     )]

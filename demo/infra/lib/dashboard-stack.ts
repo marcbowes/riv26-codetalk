@@ -111,7 +111,7 @@ export class DashboardStack extends cdk.Stack {
         [
           new cw.TextWidget({
             markdown:
-              `# DAT401 blog: one database, two Regions\n` +
+              `# DAT403 blog: one database, two Regions\n` +
               `Lambda + Aurora DSQL in ${regionsText}; witness ${props.witnessRegion}. ` +
               `Counts are per minute. No provisioning: watch Lambda environments and DSQL work scale with the load.`,
             width: 24,
