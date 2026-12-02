@@ -528,6 +528,34 @@ before it is done. The clicker can't follow focus out of Emacs."
                                              dat401--stale-endpoints :test #'equal)))))
            '(a b shell)))
 
+(defconst dat401--preloaded-file "stage/.preloaded-endpoint"
+  "Where stage/preload.sh writes the preloaded cluster's endpoint once it's ready.")
+
+(defun dat401--start-preload ()
+  "Get step 4's preloaded cluster ready in the background (stage/preload.sh:
+the real schema and a million rows, loaded before the talk because a venue's
+Wi-Fi makes a live load take minutes). Its progress is in stage/.preload.log."
+  (unless (process-live-p (get-process "dat401-preload"))
+    (let ((default-directory (file-name-as-directory dat401-repo))
+          (process-environment (dat401--env 'shell)))
+      (make-process :name "dat401-preload" :buffer (get-buffer-create " *dat401-preload*")
+                    :command '("bash" "-c" "stage/preload.sh > stage/.preload.log 2>&1")
+                    :noquery t))))
+
+(defun dat401--preloaded-endpoint ()
+  "The preloaded cluster's endpoint, waiting (up to 5 minutes) for stage/preload.sh
+if it isn't ready yet."
+  (let ((file (expand-file-name dat401--preloaded-file dat401-repo)))
+    (unless (file-exists-p file)
+      (message "DAT403: waiting for the preloaded cluster (stage/.preload.log)..."))
+    (or (dat401--wait-for (lambda () (and (file-exists-p file)
+                                          (with-temp-buffer
+                                            (insert-file-contents file)
+                                            (let ((s (string-trim (buffer-string))))
+                                              (and (string-suffix-p ".on.aws" s) s)))))
+                          300)
+        (string-trim (read-string "preloaded cluster endpoint: ")))))
+
 (defun dat401--outputs ()
   "The finished app's demo/outputs.json (written by demo/deploy.sh), or nil."
   (let ((file (expand-file-name "demo/outputs.json" dat401-repo)))
@@ -583,6 +611,13 @@ before it is done. The clicker can't follow focus out of Emacs."
                  dat401--vars)))
    ((equal name "cluster-id")
     (car (split-string (dat401--value "cluster-endpoint" pane) "\\.")))
+   ((equal name "preloaded-endpoint")
+    (or (gethash name dat401--vars)
+        (let ((endpoint (dat401--preloaded-endpoint)))
+          ;; From here on the talk is on this cluster: panes opened later
+          ;; (step 9's events) get it as PGHOST.
+          (puthash "cluster-endpoint" endpoint dat401--vars)
+          (puthash name endpoint dat401--vars))))
    ((dat401--output-value name))
    (t
     (or (gethash name dat401--vars)
@@ -1210,6 +1245,7 @@ the step starts from the state it expects (a cluster, psql, data...)."
   (dat401--big-font t)
   (setq demo-it--start-single-window nil)
   (dat401-layout 'a)
+  (dat401--start-preload)
   (message "DAT403: starting Claude Code for the talk's %d prompts..." (length dat401--prompts))
   (dat401--prepare-agents)
   (demo-it-start nil t)

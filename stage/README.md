@@ -38,8 +38,8 @@ banners, nothing that says "step 3". Just terminals and files.
   `AWS_REGION` set. Once the cluster's endpoint is known, they also get
   `PGHOST` and the other psql settings.
 - **Layouts** follow the commands. Most steps show psql A on its own. The
-  foreign key race shows A and B side by side. The loader shows A with a
-  shell along the bottom.
+  foreign key race shows A and B side by side. A shell along the bottom joins
+  whatever's on screen.
 - **Highlights** on terminal output, one F12 each:
   - `<!-- stage: highlight identifier -->` highlights a JSON field's value.
   - `highlight dpu` highlights an EXPLAIN's DPU total.
@@ -188,7 +188,8 @@ python3 -m unittest discover -s stage/test
 
 # End to end: real Doom Emacs in a pty, against a real cluster (deleted
 # afterwards). By default, the intro through step 7: the highlights, pane B's
-# paste, both schemas, the loader, EXPLAIN, the index, the race, JSONB.
+# paste, the schema, B's view of it, the sequences, the switch to the
+# preloaded cluster, EXPLAIN, the index, the race, JSONB.
 AWS_PROFILE=bowes python3 stage/test/e2e.py
 # C-F12 from a fresh start (fast-forward), then on from that step:
 AWS_PROFILE=bowes python3 stage/test/e2e.py --jump "Step 6 · A race, and foreign keys"

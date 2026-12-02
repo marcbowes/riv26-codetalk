@@ -175,18 +175,6 @@ nothing in a config file.
 > roles with `AWS IAM GRANT`. The DSQL connectors for node-postgres, Postgres.js,
 > JDBC, Python, Go, Rust, .NET, Ruby and PHP do this for you.
 
-<!-- stage: open pane B -->
-**A second session, for later.** Step 6 needs two. The same environment, then
-psql:
-
-```sh pane B paste
-export PGHOST=<cluster-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require
-export PGPASSWORD="$(aws dsql generate-db-connect-admin-auth-token --hostname $PGHOST --expires-in 3600)"
-```
-```sh pane B
-psql
-```
-
 **A small schema, typed by hand.** Posts first, with a UUID primary key:
 
 ```sql
@@ -287,12 +275,34 @@ SELECT id AS post_id FROM posts WHERE title = 'Hello, DSQL' \gset
 INSERT INTO comments (post_id, body) VALUES (:'post_id', 'First!');
 ```
 
+**A second connection.** The same environment, then psql:
+
+<!-- stage: open pane B -->
+
+```sh pane B paste
+export PGHOST=<cluster-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require
+export PGPASSWORD="$(aws dsql generate-db-connect-admin-auth-token --hostname $PGHOST --expires-in 3600)"
+```
+```sh pane B
+psql
+```
+
+The same tables and the same rows, from a connection that's most likely on a
+different host in the fleet: one cluster, and any connection reads and writes
+all of it.
+
+```sql pane B
+\dt
+SELECT p.title, c.body FROM posts p JOIN comments c ON c.post_id = p.id;
+```
+
+<!-- stage: close pane B -->
+
 ### Step 3 · Queries · 10:30–12:00
 
-The two queries a blog needs, with psql's timing on:
+The two queries a blog needs:
 
 ```sql
-\timing on
 SELECT title, created_at FROM posts ORDER BY created_at DESC LIMIT 20;
 ```
 ```sql
@@ -300,24 +310,71 @@ SELECT p.title, c.body, c.created_at
 FROM posts p JOIN comments c ON c.post_id = p.id;
 ```
 
-A join, an `ORDER BY`, a `LIMIT`: nothing to learn, and a few tens of
-milliseconds each, most of it the trip from this laptop to the Region and
-back. That's the point.
+A join, an `ORDER BY`, a `LIMIT`: nothing to learn. That's the point.
+
+**Sequences, if you want them.** I used UUIDs, but sequences and identity
+columns work too. In a distributed database the choice is the cache. With
+`CACHE 1`, every ID is a trip to one shared counter, so they're dense and in
+order, whichever connection asks:
+
+```sql
+CREATE TABLE demo (id bigint GENERATED ALWAYS AS IDENTITY (CACHE 1) PRIMARY KEY, at timestamptz DEFAULT now());
+```
+
+<!-- stage: open pane B -->
+
+```sql both panes
+INSERT INTO demo DEFAULT VALUES RETURNING id;
+```
+```sql pane A recall: into demo default
+INSERT INTO demo DEFAULT VALUES RETURNING id;
+```
+```sql pane B recall: into demo default
+INSERT INTO demo DEFAULT VALUES RETURNING id;
+```
+
+1, 2, 3, 4, taking turns between the two connections. With a big cache, each
+session takes a block of IDs at once and hands them out itself: no trip per
+ID, so it's fast, but they're not in order across sessions:
+
+```sql
+CREATE TABLE demo2 (id bigint GENERATED ALWAYS AS IDENTITY (CACHE 65536) PRIMARY KEY, at timestamptz DEFAULT now());
+```
+```sql both panes
+INSERT INTO demo2 DEFAULT VALUES RETURNING id;
+```
+```sql pane A recall: into demo2
+INSERT INTO demo2 DEFAULT VALUES RETURNING id;
+```
+```sql pane B recall: into demo2
+INSERT INTO demo2 DEFAULT VALUES RETURNING id;
+```
+
+1 and 2 in one session, 65,537 and 65,538 in the other: strides. You choose
+per table, dense and ordered or fast. UUIDs avoid the question.
+
+<!-- stage: close pane B -->
 
 Hold up, though. They're fast because there's nothing here: two posts and a
 comment.
 
 ### Step 4 · A real schema, a million rows, and a bad plan · 12:00–17:00
 
-Before we load a real blog: the schema I typed is missing a few things a real
-app needs. I'll drop it and recreate it from a file:
+Two posts don't make a blog, and the schema I typed is missing a few things a
+real app needs. So before the talk I made a second cluster with the real
+schema and a million rows ([`stage/preload.sh`](stage/preload.sh)). I'll switch
+to it:
 
 ```sql
-DROP TABLE comments, posts;
-\i sql/01-schema.sql
+\q
+```
+```sh pane A paste
+export PGHOST=<preloaded-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require
+export PGPASSWORD="$(aws dsql generate-db-connect-admin-auth-token --hostname $PGHOST --expires-in 3600)"
+psql
 ```
 
-Let me show you what it looks like now:
+Let me show you what it looks like:
 
 ```sql
 \d+ posts
@@ -346,11 +403,12 @@ I've also added a `users` table, because of course comments have users. The
 same choices as before: UUIDs everywhere, and comments keyed by
 `(post_id, comment_id)` ([`sql/01-schema.sql`](sql/01-schema.sql)).
 
-Now a real blog's worth of data. In a second terminal:
+Its data came from [`sql/05-load-sample-data.sh`](sql/05-load-sample-data.sh):
+1.1 million rows, generated inside the database with `generate_series`, so
+nothing big crosses the network. (It adds our first users, marc and raluca, a
+`hello-dsql` post and its first comment, too.) It loads in batches of 3,000
+rows per transaction:
 
-```sh
-PGHOST=$PGHOST ./sql/05-load-sample-data.sh
-```
 ```
 Loading into <cluster-id>.dsql.us-west-2.on.aws (8 workers, 3000 rows per transaction)
   users          1000 rows in   1s
@@ -359,27 +417,11 @@ Loading into <cluster-id>.dsql.us-west-2.on.aws (8 workers, 3000 rows per transa
 Done in 15s
 ```
 
-That's 1.1 million rows in 15 seconds, generated inside the database with
-`generate_series`, so nothing big crosses the network. (It adds our first
-users, marc and raluca, a `hello-dsql` post and its first comment, too.) Look
-at the batch size in that first line: 3,000 rows per transaction.
-
 > **★ DSQL difference: transactions are bounded.** A transaction can modify
 > at most 3,000 rows and 10 MiB, and can run for at most 5 minutes. Bulk loads
 > batch, which is good practice anyway. Here, 8 batches run in parallel.
 
-<!-- stage: close pane shell -->
-The home page again (Ctrl-R in psql):
-
-```sql recall: desc limit
-SELECT title, created_at FROM posts ORDER BY created_at DESC LIMIT 20;
-```
-```
-Time: 238.015 ms
-```
-
-Kind of slow: about six times what it was with two posts. **Look at the query
-plan:**
+The home page's query again, on a million rows. **Look at the query plan:**
 
 ```sql
 EXPLAIN ANALYZE VERBOSE
@@ -442,6 +484,14 @@ That's the primary key from step 1 paying off: the comments for this post are on
 <summary>Presenter notes</summary>
 
 - `\gset` must be on its own line; pasting two lines at once breaks it.
+- The preloaded cluster is tagged `Name=dat403-preloaded` (find it in the
+  console by that name). `dat401-start` runs `stage/preload.sh` in the
+  background: it makes the cluster if there's none, loads it if it's empty
+  (about 75 s on the venue's Wi-Fi), and undoes a rehearsal (the indexes, the
+  foreign key, the CDC stream, the `hello-dsql` post). Its progress is in
+  `stage/.preload.log`; running it by hand any time before the talk is fine.
+- From the switch on, the talk is on the preloaded cluster, including step
+  9's CDC stream. The cluster made in step 1 is abandoned (delete it after).
 </details>
 
 ### Step 5 · An index, without downtime · 17:00–20:00
@@ -506,7 +556,17 @@ It's an index-only scan, read backwards for the `DESC`: 20 rows read to return
 ### Step 6 · A race, and foreign keys · 20:00–24:00
 
 Two psql sessions side by side. The race: one person deletes a post at the
-same moment someone else comments on it.
+same moment someone else comments on it. Pane B is still on the first cluster,
+so move it to this one:
+
+```sql pane B
+\q
+```
+```sh pane B paste
+export PGHOST=<preloaded-endpoint> PGUSER=admin PGDATABASE=postgres PGSSLMODE=require
+export PGPASSWORD="$(aws dsql generate-db-connect-admin-auth-token --hostname $PGHOST --expires-in 3600)"
+psql
+```
 
 ```sql
 -- both panes, one line at a time
@@ -554,7 +614,11 @@ and it found our orphans. Clean them up and validate again:
 
 ```sql
 DELETE FROM comments WHERE post_id = :'post_id';
+```
+```sql recall: validate constraint
 ALTER TABLE ASYNC comments VALIDATE CONSTRAINT comments_post_fk;
+```
+```sql
 CALL sys.wait_for_job('<job_id>');                                 -- succeeded = t (about 10 s on 1M rows)
 ```
 
@@ -571,11 +635,15 @@ Reconnect pane B, so its session picks up the new foreign key:
 \c
 ```
 
-And look the post up again in both panes, because it has a new ID:
+And look the post up again in both panes, because it has a new ID (Ctrl-R:
+it's the lookup from before). `:'user_id'` is still set: psql variables
+survive `\c`.
 
-```sql both panes
+```sql pane A recall: slug = 'hello-dsql'
 SELECT id AS post_id FROM posts WHERE slug = 'hello-dsql' \gset
-SELECT id AS user_id FROM users WHERE username = 'raluca' \gset
+```
+```sql pane B recall: slug = 'hello-dsql'
+SELECT id AS post_id FROM posts WHERE slug = 'hello-dsql' \gset
 ```
 
 | | Pane A | Pane B |

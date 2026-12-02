@@ -182,6 +182,38 @@ def panes_for(target, command):
     return ["shell"]
 
 
+def statement_end(line, lang):
+    """Does LINE finish a command? A shell line always does; in SQL, a ; or a
+    backslash command (\\gset, \\d+, \\q)."""
+    if lang not in ("sql", "psql"):
+        return True
+    l = line.strip()
+    return l.endswith(";") or l.startswith("\\") or l.endswith("\\gset")
+
+
+def statements(text, lang):
+    """TEXT as its commands, one per F12: a multi-line SQL statement stays
+    together, but two statements are two presses (the presenter's control)."""
+    out, cur = [], []
+    for line in text.splitlines():
+        cur.append(line)
+        if statement_end(line, lang):
+            out.append("\n".join(cur))
+            cur = []
+    if cur:
+        out.append("\n".join(cur))
+    return out
+
+
+def split_paste(text):
+    """A pasted block that ends by starting psql: the paste, then psql as its own
+    press (paste the settings, then connect)."""
+    lines = text.splitlines()
+    if len(lines) > 1 and lines[-1].strip() == "psql":
+        return "\n".join(lines[:-1]), "psql"
+    return text, None
+
+
 def layout_for(panes):
     s = set(panes)
     if "load" in s:
@@ -264,20 +296,26 @@ def step_forms(step):
                 add(panes, "recall (Ctrl-R %s)" % search,
                     "(dat401-recall '%s %s %s)" % (panes[0], el(text), el(search)))
             elif len(panes) == 2:
-                # Both panes (or both Regions): type it in the first, then
-                # (another F12) copy each line from its screen into the
+                # Both panes (or both Regions): each statement typed in the
+                # first, then (another F12) copied from its screen into the
                 # second, as you would. Not typed twice.
                 first, second = panes
-                add([first], "%s %s (in %s)" % (kind.lower(), b.get("target") or "", first),
-                    "(dat401-run '%s %s)" % (first, el(text)))
-                add([second], "copy into %s" % second,
-                    "(dat401-copy-into '%s '%s %s)" % (first, second, el(text)))
+                for stmt in statements(text, lang):
+                    add([first], "%s %s (in %s)" % (kind.lower(), b.get("target") or "", first),
+                        "(dat401-run '%s %s)" % (first, el(stmt)))
+                    add([second], "copy into %s" % second,
+                        "(dat401-copy-into '%s '%s %s)" % (first, second, el(stmt)))
             elif "paste" in (b.get("target") or "").lower().split():
+                block, then = split_paste(text)
                 add(panes, "paste %s" % b.get("target"),
-                    "(dat401-paste '%s %s)" % (panes[0], el(text)))
+                    "(dat401-paste '%s %s)" % (panes[0], el(block)))
+                if then:
+                    add(panes, "run %s" % then, "(dat401-run '%s %s)" % (panes[0], el(then)))
             else:
-                add(panes, "%s %s" % (kind.lower(), b.get("target") or ""),
-                    "(dat401-run %s %s)" % (el_panes(panes), el(text)))
+                # One F12 per statement: the presenter decides when each runs.
+                for stmt in statements(text, lang):
+                    add(panes, "%s %s" % (kind.lower(), b.get("target") or ""),
+                        "(dat401-run %s %s)" % (el_panes(panes), el(stmt)))
         elif kind == "PROMPT":
             # Claude Code full screen with the prompt already in it, never
             # submitted; the next F12 closes it ("I did this earlier, so you
@@ -462,12 +500,17 @@ def rex_presses(step):
                 add([{"op": "recall", "pane": panes[0], "text": text, "search": search}])
             elif len(panes) == 2:
                 first, second = panes
-                add([{"op": "run", "panes": [first], "text": text}])
-                add([{"op": "copy_into", "from": first, "to": second, "text": text}])
+                for stmt in statements(text, lang):
+                    add([{"op": "run", "panes": [first], "text": stmt}])
+                    add([{"op": "copy_into", "from": first, "to": second, "text": stmt}])
             elif "paste" in (b.get("target") or "").lower().split():
-                add([{"op": "paste", "pane": panes[0], "text": text}])
+                block, then = split_paste(text)
+                add([{"op": "paste", "pane": panes[0], "text": block}])
+                if then:
+                    add([{"op": "run", "panes": [panes[0]], "text": then}])
             else:
-                add([{"op": "run", "panes": panes, "text": text}])
+                for stmt in statements(text, lang):
+                    add([{"op": "run", "panes": panes, "text": stmt}])
         elif kind == "PROMPT":
             add([{"op": "agent", "text": b.get("command") or ""}])
             add([{"op": "quit_agent"}])

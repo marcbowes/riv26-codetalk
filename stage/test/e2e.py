@@ -151,6 +151,13 @@ def finale_cleanup():
     return "experiments stopped: %s; titles: %s" % (stopped or "none", (r.stdout or r.stderr).strip())
 
 
+def preload():
+    """Step 4's preloaded cluster, ready (and put back after a run): stage/preload.sh."""
+    env = {k: v for k, v in os.environ.items() if k != "AWS_REGION"}
+    r = subprocess.run([os.path.join(REPO, "stage", "preload.sh")], env=env, capture_output=True, text=True)
+    return (r.stdout.strip().splitlines() or [r.stderr.strip()])[-1]
+
+
 def delete_e2e_stream():
     r = subprocess.run(["aws", "kinesis", "delete-stream", "--stream-name", E2E_STREAM],
                        capture_output=True, text=True)
@@ -170,7 +177,11 @@ def main():
         jump = FINALE
     steps = args[0] if args else ""
     os.environ.setdefault("AWS_PROFILE", "bowes")
+    if not finale:
+        print("preloaded cluster:", preload())
     out, status = run(steps, jump=jump, until=until, finale=finale)
+    if not finale:
+        print("preloaded cluster put back:", preload())
     if finale:
         print("finale cleanup:", finale_cleanup())
     print("test Kinesis stream:", delete_e2e_stream())
@@ -207,8 +218,15 @@ def main():
         ("race: B's lookups copied in from A", b.count("select id as post_id from posts where slug = 'hello-dsql'") >= 2),
         ("race: race 1 leaves orphans; validation fails", "violates foreign key constraint" in a),
         ("race: race 2 ends in OC000", "OC000" in b),
-        ("re-runs come from history (Ctrl-R), 3 of them, none typed instead",
-         (read(out, "recalls.txt").split() or ["0", "0"]) == ["3", "0"]),
+        ("re-runs come from history (Ctrl-R), 9 of them, none typed instead",
+         (read(out, "recalls.txt").split() or ["0", "0"]) == ["9", "0"]),
+        ("B sees the same tables and rows", "Hello, DSQL" in b and "First!" in b and "comments" in b),
+        ("sequences: CACHE 1 dense across sessions, CACHE 65536 in strides",
+         bool(re.search(r"\n\s+4\n\(1 row\)", b)) and "65537" in b and "65538" in b),
+        ("pane A switched to the preloaded cluster",
+         (open(os.path.join(REPO, "stage", ".preloaded-endpoint")).read().strip()
+          if os.path.exists(os.path.join(REPO, "stage", ".preloaded-endpoint")) else "?") in a
+         and 'Table "public.users"' in a),
         ("jsonb: filter, then the expression index",
          "Rows Removed by Filter" in a and "Index Scan Backward using posts_category_idx" in a),
         ("plan highlights: scan, sort, filter, cond, time",
@@ -251,8 +269,6 @@ def main():
         ("finale: no unresolved placeholders typed",
          not re.search(r"<(blog-url|fis-template-id|fis-experiment-id|post-id|us-[a-z]+-\d-endpoint)>",
                        shell + west + east)),
-        ("real schema loaded with \\i", "INSERT 0 1" in a),
-        ("loader ran in the shell pane", "Done in" in shell),
         ("bad plan shown (full scan + sort)", "top-N heapsort" in a),
         ("<job_id> filled from the pane", bool(re.search(r"wait_for_job\('[a-z0-9]{26}'\)", a))),
         ("index jobs waited for", "succeeded" in a and " t" in a),

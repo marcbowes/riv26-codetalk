@@ -1,6 +1,7 @@
 """Tests for stage/generate.py: python3 -m unittest discover -s stage/test"""
 import os
 import sys
+import re
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -116,12 +117,21 @@ class RealTalk(unittest.TestCase):
         out = generate.generate(talk)
         cmds = [b for p in talk["parts"] if p["talk"] for s in p["steps"] if s["talk"]
                 for b in s["beats"] if b["kind"] in ("RUN", "RACE", "PROMPT", "SHOW", "CUE")]
-        self.assertEqual(out.count("(dat401-run ") + out.count("(dat401-paste ") + out.count("(dat401-agent ")
-                         + out.count("(dat401-code ") + out.count("(dat401-highlight ")
-                         + out.count("(dat401-unhighlight)") + out.count("(dat401-open ")
-                         + out.count("(dat401-close ") + out.count("(dat401-recall ")
-                         + out.count("(dat401-cue ") + out.count("(dat401-send-keys "),
-                         len(cmds))
+        # At least one press per command beat: a fence with several statements
+        # is a press per statement.
+        self.assertGreaterEqual(out.count("(dat401-run ") + out.count("(dat401-paste ") + out.count("(dat401-agent ")
+                                + out.count("(dat401-code ") + out.count("(dat401-highlight ")
+                                + out.count("(dat401-unhighlight)") + out.count("(dat401-open ")
+                                + out.count("(dat401-close ") + out.count("(dat401-recall ")
+                                + out.count("(dat401-cue ") + out.count("(dat401-send-keys "),
+                                len(cmds))
+        # ...and no press runs two statements (the presenter wants each one).
+        for m in re.finditer(r'\(dat401-(?:run|copy-into) [^"]*"((?:[^"\\]|\\.)*)"\)', out):
+            text = m.group(1).replace("\\n", "\n")
+            if text.lstrip().startswith(("export", "aws", "cd ", "./", "open", "psql")):
+                self.assertEqual(len(text.splitlines()), 1, text)
+            else:
+                self.assertEqual(len(generate.statements(text, "sql")), 1, text)
         self.assertGreaterEqual(out.count("(dat401-recall 'a "), 2)       # re-runs come from history
         self.assertNotIn("(dat401-key ", out)                # no banners: it should look live
         self.assertEqual(out.count("(dat401-agent "), out.count("(dat401-quit-agent)"))  # always closed

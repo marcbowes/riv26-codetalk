@@ -564,6 +564,22 @@ local function value(name, where)
     if state.vars[name] then return state.vars[name] end
   elseif name == "cluster-id" then
     return (value("cluster-endpoint", where):match("^([^.]+)"))
+  elseif name == "preloaded-endpoint" then
+    -- Step 4's cluster, readied by stage/preload.sh (started by cmd=start).
+    if not state.vars[name] then
+      local v = wait_for(function()
+        local s = read_file(REPO .. "/stage/.preloaded-endpoint")
+        s = s and s:gsub("%s+$", "")
+        return s and s:match("%.on%.aws$") and s or nil
+      end, 300)
+      if v then
+        state.vars[name] = v
+        -- From here on the talk is on this cluster: later panes get its PGHOST.
+        state.vars["cluster-endpoint"] = v
+        save_state()
+      end
+    end
+    if state.vars[name] then return state.vars[name] end
   else
     local v = state.vars[name] or output_value(name)
     if v then return v end
@@ -946,6 +962,14 @@ function commands.start()
   -- F12 exists only while a stage runs (stage/rex/init.lua), and the driver
   -- runs what it asks for.
   start_driver()
+  -- Step 4's preloaded cluster (stage/preload.sh), in a pane that's never on screen.
+  local pre = call("session.new_block", {
+    session_id = S, flavor = FLAVOR, label = "dat403 preload",
+    options = { shell = "none", cwd = REPO, command = {
+      "/usr/bin/env", "AWS_PROFILE=" .. (cfg().profile ~= "" and cfg().profile or (os.getenv("AWS_PROFILE") or "default")),
+      "/bin/sh", "-c", "stage/preload.sh > stage/.preload.log 2>&1" } },
+  })
+  rex.call("session.disown_block", { session_id = S, block_ids = { pre.block_id } })
   rex.call("server.config_reload", {})
   -- The agents for the talk's prompts, off screen: Rex keeps drawing a
   -- terminal nobody's looking at.
